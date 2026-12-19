@@ -112,14 +112,14 @@ jobs:
           JSON
       - name: Render 3D MP4 and verify Blender scene
         run: |
-          ANIME_AI_RENDER_SCALE=25 blender --background --python backend/rendering/blender_animatic.py -- output/3d-smoke-manifest.json output/anime25-3d-12s.mp4
-          test -s output/anime25-3d-smoke.mp4
+          ANIME_AI_RENDER_SCALE=25 blender --background --python backend/rendering/blender_animatic.py -- output/3d-12s-manifest.json output/anime25-3d-12s.mp4
+          test -s output/anime25-3d-12s.mp4
           blender --background --python backend/rendering/verify_animatic_scene.py -- output/anime25-3d-12s.blend
-          DURATION=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 output/anime25-3d-smoke.mp4)
+          DURATION=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 output/anime25-3d-12s.mp4)
           python -c "import sys; d=float(sys.argv[1]); assert 11.9 <= d <= 12.1, f'Expected 12 seconds, got {d}'" "$DURATION"
       - uses: actions/upload-artifact@v4
         with:
           name: anime25-3d-12-second-preview
-          path: output/anime25-3d-smoke.mp4
+          path: output/anime25-3d-12s.mp4
           if-no-files-found: error
           retention-days: 7
