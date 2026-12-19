@@ -83,7 +83,7 @@ async def project_status() -> dict[str, object]:
             "character_reference_images": "available_with_ai_provider",
             "two_d_generation": "planned",
             "three_d_generation": "proxy_animatic_renderer_requires_blender",
-            "external_audio_integration": "planned",
+            "external_audio_integration": "planned_import_external_audio_for_final_video",
             "video_export": "background_render_jobs_requires_blender_worker",
         },
     }
