@@ -38,7 +38,8 @@ def motion_offset(action, progress, intensity="subtle"):
     if action == "jump":
         return 0, -abs(wave) * amplitude * 2
     if action in {"walk", "run"}:
-        return wave * amplitude, 0
+        stride = 1.45 if action == "run" else 1.0
+        return math.sin(progress * math.tau * stride) * amplitude, 0
     if action in {"gesture", "celebrate"}:
         return 0, wave * amplitude
     if action == "look":
