@@ -88,7 +88,8 @@ jobs:
       - name: Install Blender and FFmpeg
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender ffmpeg libegl1 libgl1 libxkbcommon0
+          sudo apt-get install -y blender ffmpeg python3-numpy libegl1 libgl1 libxkbcommon0
+          blender --background --python-expr "import numpy; print('BLENDER_NUMPY_OK', numpy.__version__)"
       - name: Download BoneDry animated GLB
         uses: actions/download-artifact@v4
         with:
@@ -138,7 +139,7 @@ jobs:
           JSON
       - name: Render a real MP4 with Blender
         run: |
-          blender --background --python backend/rendering/blender_animatic.py -- output/smoke-manifest.json output/preview-test.mp4
+          ANIME_AI_RENDER_SCALE=25 blender --background --python backend/rendering/blender_animatic.py -- output/smoke-manifest.json output/preview-test.mp4
           test -s output/preview-test.mp4
           blender --background --python backend/rendering/verify_animatic_scene.py -- output/preview-test.blend
           DURATION=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 output/preview-test.mp4)
