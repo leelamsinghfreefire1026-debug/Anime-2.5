@@ -64,7 +64,7 @@ This produces a primitive-character proxy preview and a `.blend` project, not fi
 - **Current persistence:** SQLite + local PNG assets
 - **Future 3D pipeline:** Blender and Three.js
 - **Future 2D pipeline:** Rive and compatible open animation tools
-- **Future video processing:** FFmpeg (including imported external voice/music tracks)
+- **Future video processing:** FFmpeg for silent animation-video export
 - **Future cloud persistence:** PostgreSQL and object storage
 - **AI integrations:** modular provider adapters
 
@@ -99,7 +99,7 @@ For a physical Android phone, set `EXPO_PUBLIC_API_URL` to your computer's LAN I
 
 ## Current limitations
 
-Character memory, text storyboard generation and the character reference-image integration are implemented in code. The image provider has not yet been exercised with a real API key, and the Android app has not yet been built and tested on a device. Reference sheets are still 2D image assets; Production 2D/3D character rigging, editing and final-quality animation are future milestones. Voice and music generation are intentionally handled by external apps; importing and mixing externally generated audio into the final video remains a planned feature. The mobile render controls and backend render-job flow have not yet been exercised on a physical Android device or a Blender-enabled host. The Blender script and background render-job API are implemented. A Blender executable still must be installed on the backend render machine; no hosted worker is provisioned and the Android app does not yet expose render-job controls.
+Character memory, text storyboard generation and the character reference-image integration are implemented in code. The image provider has not yet been exercised with a real API key, and the Android app has not yet been built and tested on a device. Reference sheets are still 2D image assets; Production 2D/3D character rigging, editing and final-quality animation are future milestones. Voice, music and sound effects are intentionally created in external apps and combined with the exported silent animation video in CapCut. Anime 2.5 does not generate, import or mix audio. The mobile render controls and backend render-job flow have not yet been exercised on a physical Android device or a Blender-enabled host. The Blender script and background render-job API are implemented. A Blender executable still must be installed on the backend render machine; no hosted worker is provisioned and the Android app does not yet expose render-job controls.
 
 ## License
 

@@ -19,7 +19,7 @@ const features = [
   { number: "01", title: "Create a story", detail: "Turn an idea into scenes and dialogue." },
   { number: "02", title: "Build characters", detail: "Keep character designs consistent across scenes." },
   { number: "03", title: "Animate in 2D or 3D", detail: "Choose an animation style for your project." },
-  { number: "04", title: "Make a video", detail: "Combine scenes, voices and sound into a final cut." },
+  { number: "04", title: "Export animation", detail: "Create a silent animation video, then add voice and music in CapCut." },
 ];
 
 export default function App() {
@@ -367,7 +367,7 @@ export default function App() {
             <Text style={styles.arrow}>›</Text>
           </View>
         ))}
-        <Text style={styles.footer}>Story planning, character memory, reference sheets and the render-job controls are integrated. A Blender-enabled backend worker is still required to produce the proxy MP4; final-quality character animation is in development. Voice and music will be created in external apps; adding those tracks to the final video is planned.</Text>
+        <Text style={styles.footer}>Story planning, character memory, reference sheets and render-job controls are integrated. A Blender-enabled backend worker is required for the current proxy MP4; final-quality 2D/3D animation is in development. Anime 2.5 exports silent animation video only. Create voice and music separately, then combine them with the video in CapCut.</Text>
       </ScrollView>
     </SafeAreaView>
   );
