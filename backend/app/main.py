@@ -81,9 +81,9 @@ async def project_status() -> dict[str, object]:
             "character_memory": "available",
             "storyboard_builder": "available",
             "character_reference_images": "available_with_ai_provider",
-            "two_d_generation": "planned",
+            "two_d_generation": "experimental_silent_cutout_renderer",
             "three_d_generation": "proxy_animatic_renderer_requires_blender",
-            "video_export": "background_render_jobs_requires_blender_worker",
+            "video_export": "silent_mp4_export_with_2d_or_blender_worker",
         },
     }
 

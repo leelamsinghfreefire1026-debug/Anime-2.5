@@ -128,3 +128,45 @@ def test_character_model_upload_rejects_unknown_character_and_format(client):
         f"/api/v1/characters/{character_id}/model?format=obj", content=b"anything"
     )
     assert unsupported.status_code == 415
+
+
+def test_render_manifest_selects_2d_renderer(client):
+    response = client.post("/api/v1/projects", json={
+        "title": "Paper Sky", "logline": "A 2D animation test.",
+        "animation_style": "2D", "characters": [],
+        "scenes": [{"number": 1, "title": "Arrival", "location": "Forest",
+                    "action": "The hero walks through the forest.",
+                    "visual_prompt": "A hand-drawn forest scene."}],
+    })
+    assert response.status_code == 201
+    manifest = client.post(f"/api/v1/projects/{response.json()['project_id']}/render-manifest").json()
+    assert manifest["renderer"] == "2d_cutout"
+    assert manifest["shots"][0]["environment_type"] == "forest"
+
+
+def test_2d_render_job_dispatches_to_cutout_renderer(client, monkeypatch):
+    from pathlib import Path
+    from app.memory_store import get_render_job
+    from app.render_job_service import queue_render, run_render_job
+
+    response = client.post("/api/v1/projects", json={
+        "title": "Paper Sky", "logline": "A 2D animation test.",
+        "animation_style": "2D", "characters": [],
+        "scenes": [{"number": 1, "title": "Arrival", "location": "Forest",
+                    "action": "The hero walks through the forest.",
+                    "visual_prompt": "A hand-drawn forest scene."}],
+    })
+    project_id = response.json()["project_id"]
+    manifest = client.post(f"/api/v1/projects/{project_id}/render-manifest").json()
+    job = queue_render(project_id, manifest)
+    calls = []
+    def fake_run(command, **kwargs):
+        calls.append(command)
+        Path(job["output_path"]).write_bytes(b"fake-silent-mp4")
+        class Result:
+            returncode, stderr, stdout = 0, "", ""
+        return Result()
+    monkeypatch.setattr("app.render_job_service.subprocess.run", fake_run)
+    run_render_job(job["id"], job["manifest_path"], job["output_path"])
+    assert calls[0][1].endswith("render_2d.py")
+    assert get_render_job(job["id"])["status"] == "completed"

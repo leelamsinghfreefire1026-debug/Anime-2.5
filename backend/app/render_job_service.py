@@ -2,6 +2,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -29,24 +30,30 @@ def run_render_job(job_id: str, manifest_path: str, output_path: str) -> None:
         return
     update_render_job(job_id, "running")
     try:
-        blender = os.getenv("BLENDER_EXECUTABLE", "blender")
-        executable = shutil.which(blender) if os.path.sep not in blender else blender
-        if not executable or not Path(executable).is_file():
-            update_render_job(
-                job_id, "failed",
-                "Blender executable was not found. Configure BLENDER_EXECUTABLE on the render worker.",
-            )
+        manifest = json.loads(Path(manifest_path).read_text(encoding="utf-8"))
+        renderer = manifest.get("renderer", "blender")
+        if renderer == "2d_cutout":
+            script = Path(__file__).resolve().parents[1] / "rendering" / "render_2d.py"
+            command = [sys.executable, str(script), manifest_path, output_path]
+            failure_message = "2D render failed."
+        elif renderer == "blender":
+            blender = os.getenv("BLENDER_EXECUTABLE", "blender")
+            executable = shutil.which(blender) if os.path.sep not in blender else blender
+            if not executable or not Path(executable).is_file():
+                update_render_job(job_id, "failed", "Blender executable was not found. Configure BLENDER_EXECUTABLE on the render worker.")
+                return
+            script = Path(__file__).resolve().parents[1] / "rendering" / "blender_animatic.py"
+            command = [executable, "-b", "--python", str(script), "--", manifest_path, output_path]
+            failure_message = "Blender render failed."
+        else:
+            update_render_job(job_id, "failed", f"Unsupported renderer: {renderer}")
             return
-        script = Path(__file__).resolve().parents[1] / "rendering" / "blender_animatic.py"
-        result = subprocess.run(
-            [executable, "-b", "--python", str(script), "--", manifest_path, output_path],
-            capture_output=True, text=True, timeout=7200, check=False,
-        )
+        result = subprocess.run(command, capture_output=True, text=True, timeout=7200, check=False)
         if result.returncode != 0:
-            update_render_job(job_id, "failed", (result.stderr or result.stdout or "Blender render failed.")[-2000:])
+            update_render_job(job_id, "failed", (result.stderr or result.stdout or failure_message)[-2000:])
             return
         if not Path(output_path).is_file():
-            update_render_job(job_id, "failed", "Blender finished without creating the expected MP4.")
+            update_render_job(job_id, "failed", f"{renderer} finished without creating the expected MP4.")
             return
         update_render_job(job_id, "completed")
     except subprocess.TimeoutExpired:

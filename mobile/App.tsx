@@ -243,10 +243,10 @@ export default function App() {
           </View>
         )}
 
-        {projectId && story?.animation_style === "3D" ? (
+        {projectId ? (
           <View style={styles.result}>
-            <Text style={styles.resultEyebrow}>3D VIDEO PREVIEW</Text>
-            <Text style={styles.cardText}>Create a low-detail cinematic proxy preview from the saved storyboard. A Blender-enabled backend worker is required.</Text>
+            <Text style={styles.resultEyebrow}>{story?.animation_style === "2D" ? "2D ANIMATION PREVIEW" : "3D VIDEO PREVIEW"}</Text>
+            <Text style={styles.cardText}>{story?.animation_style === "2D" ? "Create an experimental procedural 2D cutout animation and export a silent MP4. FFmpeg is required on the backend worker." : "Create a low-detail cinematic 3D proxy preview from the saved storyboard. A Blender-enabled backend worker is required."}</Text>
             {!renderJob ? (
               <Pressable onPress={createVideoPreview} disabled={rendering} style={styles.secondaryButton}>
                 {rendering ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.createButtonText}>Render 3D preview</Text>}
@@ -267,15 +267,6 @@ export default function App() {
                 ) : null}
               </>
             )}
-          </View>
-        ) : null}
-
-        {projectId && story?.animation_style === "2D" ? (
-          <View style={styles.result}>
-            <Text style={styles.resultEyebrow}>2D ANIMATION</Text>
-            <Text style={styles.cardText}>
-              Your story and storyboard are saved. The 2D animation renderer is not implemented yet, so this build cannot export a 2D MP4. The current Blender preview is only available for 3D projects.
-            </Text>
           </View>
         ) : null}
 

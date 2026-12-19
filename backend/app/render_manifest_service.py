@@ -58,7 +58,7 @@ def build_render_manifest(project_id: str) -> dict | None:
         "project_id": project_id,
         "title": project["title"],
         "animation_style": project["animation_style"],
-        "renderer": "blender",
+        "renderer": "2d_cutout" if project["animation_style"] == "2D" else "blender",
         "status": "manifest_ready",
         "fps": FRAMES_PER_SECOND,
         "resolution": RESOLUTION,
