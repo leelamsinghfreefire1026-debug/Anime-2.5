@@ -41,4 +41,5 @@ def test_walk_and_run_have_distinct_cycle_motion():
     walk_end = motion_offset("walk", 0.75, "moderate")
     run_start = motion_offset("run", 0.25, "moderate")
     assert walk_start != walk_end
-    assert run_start == walk_start
+    assert run_start != walk_start
+    assert run_start != walk_end
