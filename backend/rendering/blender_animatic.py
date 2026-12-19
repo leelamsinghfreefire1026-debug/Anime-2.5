@@ -7,6 +7,7 @@ This intentionally uses primitive proxy characters, not production rigs or liken
 """
 import json
 import math
+import os
 import sys
 from pathlib import Path
 
@@ -449,7 +450,7 @@ def main():
     scene.render.fps = fps
     scene.render.resolution_x = int(resolution.get("width", 1920))
     scene.render.resolution_y = int(resolution.get("height", 1080))
-    scene.render.resolution_percentage = 100
+    scene.render.resolution_percentage = max(10, min(100, int(os.getenv('ANIME_AI_RENDER_SCALE', '100'))))
     scene.frame_start = 0
     scene.frame_end = int(manifest.get("total_frames", shots[-1]["end_frame"] + 1)) - 1
     # Blender 5 removed FFMPEG from ImageFormatSettings.file_format.
