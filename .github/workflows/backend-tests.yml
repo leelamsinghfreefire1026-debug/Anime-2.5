@@ -1,4 +1,4 @@
-name: Backend tests
+name: Anime 2D checks
 
 on:
   push:
@@ -44,112 +44,81 @@ jobs:
       - name: Type-check Android app
         run: npm run typecheck
 
-  bonedry-glb-interop:
+  render-2d-smoke:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-      - name: Set up Node
-        uses: actions/setup-node@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
-          node-version: "22"
-      - name: Fetch BoneDry source package
-        run: git clone --depth 1 https://github.com/wrong-nebula/bonedry.git /tmp/bonedry
-      - name: Install BoneDry WASM package from its repository
-        run: npm install --no-save /tmp/bonedry/npm
-      - name: Run BoneDry package smoke tests
-        run: npm test --prefix /tmp/bonedry/npm
-      - name: Generate an original animated character GLB with BoneDry
-        run: node backend/rendering/bonedry_generate.mjs output/bonedry
-      - name: Install Blender
+          python-version: "3.12"
+      - name: Install 2D renderer dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender libegl1 libgl1 libxkbcommon0
-      - name: Verify BoneDry GLB animation imports into Blender
-        run: |
-          blender --background --python backend/rendering/verify_bonedry_glb.py -- output/bonedry/anime-ai-bonedry-walk.glb
-      - name: Upload BoneDry compatibility artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: anime-ai-bonedry-glb-probe
-          path: |
-            output/bonedry/anime-ai-bonedry-walk.glb
-            output/bonedry/anime-ai-bonedry-walk.png
-            output/bonedry/result.json
-          if-no-files-found: error
-          retention-days: 7
-
-  blender-render-smoke:
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
-    needs: bonedry-glb-interop
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-      - name: Install Blender and FFmpeg
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y blender ffmpeg python3-numpy libegl1 libgl1 libxkbcommon0
-          blender --background --python-expr "import numpy; print('BLENDER_NUMPY_OK', numpy.__version__)"
-      - name: Download BoneDry animated GLB
-        uses: actions/download-artifact@v4
-        with:
-          name: anime-ai-bonedry-glb-probe
-          path: output/bonedry
-      - name: Prepare BoneDry character asset
-        run: |
-          mkdir -p anime_ai_models
-          cp output/bonedry/anime-ai-bonedry-walk.glb anime_ai_models/hero.glb
-      - name: Create a two-character animation preview manifest
+          sudo apt-get install -y ffmpeg
+          pip install -r backend/requirements.txt
+      - name: Create 12-second three-shot 2D manifest
         run: |
           mkdir -p output
-          cat > output/smoke-manifest.json <<'JSON'
+          cat > output/2d-12s-manifest.json <<'JSON'
           {
-            "project_id": "ci-preview",
-            "title": "Anime AI two-character animation preview",
-            "fps": 12,
-            "resolution": {"width": 640, "height": 360},
-            "total_frames": 36,
+            "project_id": "anime25-2d-12s-smoke",
+            "title": "Anime 2.5 2D twelve-second preview",
+            "animation_style": "2D",
+            "fps": 24,
+            "resolution": {"width": 960, "height": 540},
+            "total_frames": 288,
             "characters": [
-              {"name": "Original Blue Hero", "role": "lead", "appearance": "BoneDry animated original rig", "model_asset": "hero.glb"},
-              {"name": "Original Amber Companion", "role": "support", "appearance": "original amber outfit"}
+              {"name": "Original Hero"},
+              {"name": "Original Rival"}
             ],
             "shots": [
               {
                 "shot_number": 1,
-                "scene_number": 1,
                 "start_frame": 0,
-                "end_frame": 23,
-                "camera_preset": "wide_dolly_in",
+                "end_frame": 95,
+                "duration_frames": 96,
                 "animation_action": "walk",
                 "motion_intensity": "moderate",
-                "environment_type": "forest"
+                "environment_type": "city"
               },
               {
                 "shot_number": 2,
-                "scene_number": 1,
-                "start_frame": 24,
-                "end_frame": 35,
-                "camera_preset": "medium_tracking",
+                "start_frame": 96,
+                "end_frame": 191,
+                "duration_frames": 96,
+                "animation_action": "jump",
+                "motion_intensity": "energetic",
+                "environment_type": "forest"
+              },
+              {
+                "shot_number": 3,
+                "start_frame": 192,
+                "end_frame": 287,
+                "duration_frames": 96,
                 "animation_action": "gesture",
-                "motion_intensity": "subtle",
-                "environment_type": "city"
+                "motion_intensity": "moderate",
+                "environment_type": "fantasy"
               }
             ]
           }
           JSON
-      - name: Render a real MP4 with Blender
+      - name: Render silent 2D MP4
         run: |
-          ANIME_AI_RENDER_SCALE=25 blender --background --python backend/rendering/blender_animatic.py -- output/smoke-manifest.json output/preview-test.mp4
-          test -s output/preview-test.mp4
-          blender --background --python backend/rendering/verify_animatic_scene.py -- output/preview-test.blend
-          DURATION=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 output/preview-test.mp4)
+          ANIME_AI_2D_RENDER_SCALE=1 python backend/rendering/render_2d.py output/2d-12s-manifest.json output/anime25-2d-12s.mp4
+          test -s output/anime25-2d-12s.mp4
+      - name: Verify duration, video stream and no audio
+        run: |
+          DURATION=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 output/anime25-2d-12s.mp4)
           echo "Rendered duration: $DURATION seconds"
-          python -c "import sys; d=float(sys.argv[1]); assert 2.8 <= d <= 3.2, f'Expected about 3 seconds, got {d}'" "$DURATION"
-      - name: Upload rendered MP4 artifact
+          python -c "import sys; d=float(sys.argv[1]); assert 11.9 <= d <= 12.1, f'Expected 12 seconds, got {d}'" "$DURATION"
+          ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height,r_frame_rate -of json output/anime25-2d-12s.mp4
+          python -c "import json,subprocess; p='output/anime25-2d-12s.mp4'; d=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json',p])); assert any(s['codec_type']=='video' for s in d['streams']); assert not any(s['codec_type']=='audio' for s in d['streams']), 'Expected silent MP4'"
+      - name: Upload 2D MP4 preview
         uses: actions/upload-artifact@v4
         with:
-          name: anime-ai-preview-render
-          path: output/preview-test.mp4
+          name: anime25-2d-12-second-preview
+          path: output/anime25-2d-12s.mp4
           if-no-files-found: error
           retention-days: 7

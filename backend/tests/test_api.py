@@ -21,4 +21,4 @@ def test_project_status_endpoint() -> None:
     assert payload["capabilities"]["character_reference_images"] == "available_with_ai_provider"
     assert payload["capabilities"]["character_memory"] == "available"
     assert payload["capabilities"]["three_d_generation"] == "proxy_animatic_renderer_requires_blender"
-    assert payload["capabilities"]["video_export"] == "silent_mp4_export_with_2d_or_blender_worker"
+    assert payload["capabilities"]["video_export"] == "background_render_jobs_requires_blender_worker"
