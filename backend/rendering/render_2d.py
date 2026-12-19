@@ -120,19 +120,59 @@ def draw_face(draw, x, y, head, expression):
                   fill=(115, 45, 50), width=max(1, int(head*.06)))
 
 
-def draw_character(draw, x, y, scale, color, accent, action, progress, intensity, expression):
+def color_value(value, fallback):
+    """Accept a #RRGGBB string or a three-channel RGB list from a character manifest."""
+    try:
+        if isinstance(value, str) and len(value) == 7 and value.startswith("#"):
+            return tuple(int(value[index:index+2], 16) for index in (1, 3, 5))
+        if isinstance(value, (list, tuple)) and len(value) == 3:
+            channels = tuple(int(channel) for channel in value)
+            if all(0 <= channel <= 255 for channel in channels):
+                return channels
+    except (TypeError, ValueError):
+        pass
+    return fallback
+
+
+def draw_hair(draw, x, y, head, style, color, scale):
+    """Draw a simple per-character hair silhouette behind and beside the face."""
+    left, right = x-head, x+head
+    top = y-head*2
+    draw.ellipse((left, top, right, y-head*.12), fill=color)
+    if style == "long":
+        draw.polygon([(left+head*.08, y-head*1.35), (left-head*.12, y+head*.72),
+                      (left+head*.38, y+head*.55), (left+head*.48, y-head*.9)], fill=color)
+        draw.polygon([(right-head*.08, y-head*1.35), (right+head*.12, y+head*.72),
+                      (right-head*.38, y+head*.55), (right-head*.48, y-head*.9)], fill=color)
+    elif style == "spiky":
+        for side in (-1, 0, 1):
+            px = x + side*head*.55
+            draw.polygon([(px-head*.30, top+head*.65), (px, top-head*.28),
+                          (px+head*.28, top+head*.78)], fill=color)
+    elif style == "ponytail":
+        draw.ellipse((right-head*.12, y-head*.65, right+head*.72, y+head*.82), fill=color)
+        draw.ellipse((x-head*.48, top+head*.55, x+head*.48, y-head*.72), fill=color)
+
+
+def draw_character(draw, x, y, scale, color, accent, action, progress, intensity, expression,
+                   hair_style="short", hair_color=(45, 35, 40), pants_color=(45, 55, 85),
+                   outfit_accent=(235, 210, 160)):
     ox, oy = motion_offset(action, progress, intensity)
     x += int(ox * scale)
     y += int(oy * scale)
     head = int(34 * scale)
     body = int(105 * scale)
     # Hair, face, jacket and trousers are separate cutout layers.
-    draw.ellipse((x-head, y-head*2, x+head, y), fill=(45, 35, 40))
+    draw_hair(draw, x, y, head, hair_style, hair_color, scale)
     draw.ellipse((x-head*.82, y-head*1.85, x+head*.82, y-head*.12), fill=(232, 185, 150))
     draw_face(draw, x, y, head, expression)
     draw.rounded_rectangle((x-42*scale, y+8*scale, x+42*scale, y+body),
                            radius=int(15*scale), fill=color)
-    draw.rectangle((x-31*scale, y+body, x+31*scale, y+body+95*scale), fill=(45, 55, 85))
+    draw.polygon([(x-19*scale, y+12*scale), (x, y+42*scale),
+                  (x+19*scale, y+12*scale)], fill=outfit_accent)
+    draw.line((x, y+43*scale, x, y+body-8*scale), fill=outfit_accent,
+              width=max(1, int(3*scale)))
+    draw.rectangle((x-31*scale, y+body, x+31*scale, y+body+95*scale), fill=pants_color)
     swing = math.sin(progress * math.tau) * (18 if action in {"walk", "run"} else 5)
     arm_raise = action in {"gesture", "celebrate"}
     for side in (-1, 1):
@@ -190,9 +230,17 @@ def render(manifest_path, output_path):
                     cy = int(height * .38)
                     color = (65 + (index*31)%100, 105 + (index*23)%100, 175)
                     accent = (225, 190, 145)
-                    draw_character(draw, cx, cy, min(width/1920, height/1080),
-                                   color, accent, action, progress, intensity,
-                                   expression_for(action, character.get("expression", shot.get("expression"))))
+                    draw_character(
+                        draw, cx, cy, min(width/1920, height/1080),
+                        color_value(character.get("outfit_color"), color),
+                        accent, action, progress, intensity,
+                        expression_for(action, character.get("expression", shot.get("expression"))),
+                        hair_style=character.get("hair_style", "short")
+                            if character.get("hair_style") in {"short", "long", "spiky", "ponytail"} else "short",
+                        hair_color=color_value(character.get("hair_color"), (45, 35, 40)),
+                        pants_color=color_value(character.get("pants_color"), (45, 55, 85)),
+                        outfit_accent=color_value(character.get("outfit_accent"), (235, 210, 160)),
+                    )
                     name = str(character.get("name", f"Character {index+1}"))
                     draw.text((cx-70, int(height*.82)), name[:24], fill=(255,255,255))
                 frame.save(Path(temp) / f"frame-{frame_index:06d}.png")

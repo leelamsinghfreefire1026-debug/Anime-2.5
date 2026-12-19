@@ -21,3 +21,13 @@ def test_2d_renderer_selects_action_appropriate_expressions():
     assert expression_for("idle") == "neutral"
     assert expression_for("idle", "angry") == "angry"
     assert expression_for("idle", "unknown") == "neutral"
+
+
+
+def test_character_manifest_colors_accept_hex_and_rgb_values():
+    from rendering.render_2d import color_value
+
+    assert color_value("#12aBef", (0, 0, 0)) == (18, 171, 239)
+    assert color_value([12, 34, 56], (0, 0, 0)) == (12, 34, 56)
+    assert color_value([256, 0, 0], (1, 2, 3)) == (1, 2, 3)
+    assert color_value("invalid", (1, 2, 3)) == (1, 2, 3)
