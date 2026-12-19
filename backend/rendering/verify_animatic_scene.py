@@ -18,9 +18,6 @@ if camera.animation_data.action is None and not camera.animation_data.nla_tracks
     raise SystemExit("Camera has no saved animation action or NLA track")
 
 armatures = [obj for obj in scene.objects if obj.type == "ARMATURE"]
-if not armatures:
-    raise SystemExit("Rendered scene contains no imported character armature")
-
 looping_strips = []
 for armature in armatures:
     animation_data = armature.animation_data
@@ -30,10 +27,26 @@ for armature in armatures:
         for strip in track.strips:
             looping_strips.append((armature.name, strip.name, float(strip.repeat)))
 
-if not looping_strips:
-    raise SystemExit("Imported BoneDry armature has no preserved NLA animation strip")
-if any(repeat < 1.0 for _, _, repeat in looping_strips):
-    raise SystemExit(f"Found invalid NLA repeat values: {looping_strips}")
+if armatures:
+    if not looping_strips:
+        raise SystemExit("Imported character armature has no preserved NLA animation strip")
+    if any(repeat < 1.0 for _, _, repeat in looping_strips):
+        raise SystemExit(f"Found invalid NLA repeat values: {looping_strips}")
+    print(f"ANIME_AI_IMPORTED_RIGS:{len(armatures)}")
+    print(f"ANIME_AI_CHARACTER_NLA_STRIPS:{looping_strips}")
+else:
+    # The renderer creates animated procedural proxy characters when no
+    # external GLB/GLTF/FBX model is supplied. Verify those instead.
+    proxy_parts = [
+        obj for obj in scene.objects
+        if "_proxy_" in obj.name and obj.animation_data is not None
+        and (obj.animation_data.action is not None or obj.animation_data.nla_tracks)
+    ]
+    proxy_torsos = [obj for obj in proxy_parts if obj.name.endswith("_proxy_torso")]
+    if not proxy_torsos:
+        raise SystemExit("No animated procedural 3D character proxies found")
+    print(f"ANIME_AI_PROCEDURAL_3D_CHARACTERS:{len(proxy_torsos)}")
+    print(f"ANIME_AI_ANIMATED_PROXY_PARTS:{len(proxy_parts)}")
 
 environment_objects = [
     obj for obj in scene.objects

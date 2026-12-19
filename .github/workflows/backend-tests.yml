@@ -93,33 +93,33 @@ jobs:
       - name: Create 3D animation preview manifest
         run: |
           mkdir -p output
-          cat > output/3d-smoke-manifest.json <<'JSON'
+          cat > output/3d-12s-manifest.json <<'JSON'
           {
             "project_id": "anime25-3d-smoke",
             "title": "Anime 2.5 3D preview",
             "fps": 12,
             "resolution": {"width": 640, "height": 360},
-            "total_frames": 36,
+            "total_frames": 144,
             "characters": [
               {"name": "Original 3D Hero", "role": "lead", "appearance": "original stylized humanoid character", "clothing": "blue outfit"},
               {"name": "Original 3D Companion", "role": "support", "appearance": "original stylized humanoid character", "clothing": "amber outfit"}
             ],
             "shots": [
-              {"shot_number": 1, "scene_number": 1, "start_frame": 0, "end_frame": 23, "camera_preset": "wide_dolly_in", "animation_action": "walk", "motion_intensity": "moderate", "environment_type": "forest"},
-              {"shot_number": 2, "scene_number": 1, "start_frame": 24, "end_frame": 35, "camera_preset": "medium_tracking", "animation_action": "gesture", "motion_intensity": "subtle", "environment_type": "city"}
+              {"shot_number": 1, "scene_number": 1, "start_frame": 0, "end_frame": 71, "camera_preset": "wide_dolly_in", "animation_action": "walk", "motion_intensity": "moderate", "environment_type": "forest"},
+              {"shot_number": 2, "scene_number": 1, "start_frame": 72, "end_frame": 143, "camera_preset": "medium_tracking", "animation_action": "gesture", "motion_intensity": "subtle", "environment_type": "city"}
             ]
           }
           JSON
       - name: Render 3D MP4 and verify Blender scene
         run: |
-          ANIME_AI_RENDER_SCALE=25 blender --background --python backend/rendering/blender_animatic.py -- output/3d-smoke-manifest.json output/anime25-3d-smoke.mp4
+          ANIME_AI_RENDER_SCALE=25 blender --background --python backend/rendering/blender_animatic.py -- output/3d-smoke-manifest.json output/anime25-3d-12s.mp4
           test -s output/anime25-3d-smoke.mp4
-          blender --background --python backend/rendering/verify_animatic_scene.py -- output/anime25-3d-smoke.blend
+          blender --background --python backend/rendering/verify_animatic_scene.py -- output/anime25-3d-12s.blend
           DURATION=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 output/anime25-3d-smoke.mp4)
-          python -c "import sys; d=float(sys.argv[1]); assert 2.8 <= d <= 3.2, f'Expected about 3 seconds, got {d}'" "$DURATION"
+          python -c "import sys; d=float(sys.argv[1]); assert 11.9 <= d <= 12.1, f'Expected 12 seconds, got {d}'" "$DURATION"
       - uses: actions/upload-artifact@v4
         with:
-          name: anime25-3d-preview
+          name: anime25-3d-12-second-preview
           path: output/anime25-3d-smoke.mp4
           if-no-files-found: error
           retention-days: 7
