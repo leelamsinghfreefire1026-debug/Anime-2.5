@@ -173,25 +173,61 @@ def draw_character(draw, x, y, scale, color, accent, action, progress, intensity
     draw.line((x, y+43*scale, x, y+body-8*scale), fill=outfit_accent,
               width=max(1, int(3*scale)))
     draw.rectangle((x-31*scale, y+body, x+31*scale, y+body+95*scale), fill=pants_color)
-    swing = math.sin(progress * math.tau) * (18 if action in {"walk", "run"} else 5)
+    cycle = progress * math.tau
+    moving = action in {"walk", "run"}
+    speed = 1.0 if action == "walk" else 1.45
+    stride = math.sin(cycle * speed) if moving else 0
+    bend = abs(math.cos(cycle * speed)) if moving else 0
     arm_raise = action in {"gesture", "celebrate"}
     for side in (-1, 1):
         shoulder_x = x + side*35*scale
         shoulder_y = y + 25*scale
-        hand_y = y + (5 if arm_raise and side == 1 else 95)*scale
-        hand_x = shoulder_x + side*(45 + swing)*scale
-        if arm_raise and side == 1:
-            hand_y = y - 65*scale
-        draw.line((shoulder_x, shoulder_y, hand_x, hand_y), fill=accent, width=max(5, int(17*scale)))
-        draw.ellipse((hand_x-9*scale, hand_y-9*scale, hand_x+9*scale, hand_y+9*scale), fill=(232,185,150))
-    leg_swing = swing if action in {"walk", "run"} else 0
+        if moving:
+            arm_swing = -stride * side * (24 if action == "run" else 16)
+            elbow_x = shoulder_x + side*24*scale + arm_swing*scale*.55
+            elbow_y = shoulder_y + (22 if action == "run" else 30)*scale
+            hand_x = shoulder_x + side*39*scale + arm_swing*scale
+            hand_y = shoulder_y + (48 if action == "run" else 58)*scale
+        elif arm_raise and side == 1:
+            elbow_x, elbow_y = shoulder_x + 10*scale, y - 28*scale
+            hand_x, hand_y = shoulder_x + 20*scale, y - 72*scale
+        elif action == "jump":
+            elbow_x, elbow_y = shoulder_x + side*17*scale, shoulder_y - 28*scale
+            hand_x, hand_y = shoulder_x + side*29*scale, shoulder_y - 55*scale
+        else:
+            elbow_x, elbow_y = shoulder_x + side*37*scale, shoulder_y + 42*scale
+            hand_x, hand_y = shoulder_x + side*45*scale, shoulder_y + 86*scale
+        draw.line((shoulder_x, shoulder_y, elbow_x, elbow_y), fill=accent,
+                  width=max(5, int(15*scale)))
+        draw.line((elbow_x, elbow_y, hand_x, hand_y), fill=accent,
+                  width=max(5, int(13*scale)))
+        draw.ellipse((hand_x-9*scale, hand_y-9*scale, hand_x+9*scale, hand_y+9*scale),
+                     fill=(232,185,150))
     for side in (-1, 1):
         hip_x = x + side*18*scale
         hip_y = y + (body+92)*scale
-        foot_x = hip_x + side*leg_swing*scale
-        foot_y = hip_y + 85*scale
-        draw.line((hip_x, hip_y, foot_x, foot_y), fill=(45,55,85), width=max(6, int(22*scale)))
-        draw.line((foot_x, foot_y, foot_x+side*24*scale, foot_y), fill=(30,30,40), width=max(5, int(18*scale)))
+        if moving:
+            leg_phase = stride * side
+            knee_x = hip_x + leg_phase*34*scale
+            knee_y = hip_y + (35 + bend*8)*scale
+            foot_x = hip_x + leg_phase*53*scale
+            foot_y = hip_y + (75 - bend*18)*scale
+        elif action == "jump":
+            knee_x = hip_x + side*17*scale
+            knee_y = hip_y + 25*scale
+            foot_x = hip_x + side*31*scale
+            foot_y = hip_y + 55*scale
+        else:
+            knee_x = hip_x + side*3*scale
+            knee_y = hip_y + 43*scale
+            foot_x = hip_x + side*5*scale
+            foot_y = hip_y + 85*scale
+        draw.line((hip_x, hip_y, knee_x, knee_y), fill=pants_color,
+                  width=max(6, int(21*scale)))
+        draw.line((knee_x, knee_y, foot_x, foot_y), fill=pants_color,
+                  width=max(6, int(19*scale)))
+        draw.line((foot_x, foot_y, foot_x+side*24*scale, foot_y),
+                  fill=(30,30,40), width=max(5, int(18*scale)))
 
 
 def render(manifest_path, output_path):
