@@ -1,0 +1,58 @@
+import pytest
+from fastapi.testclient import TestClient
+
+from app.main import app
+
+
+@pytest.fixture
+def client(tmp_path, monkeypatch):
+    monkeypatch.setenv("ANIME_AI_DATABASE_PATH", str(tmp_path / "render-test.db"))
+    with TestClient(app) as test_client:
+        yield test_client
+
+
+def test_render_manifest_maps_storyboard_to_frame_timeline(client):
+    saved = client.post("/api/v1/projects", json={
+        "title": "Skybound",
+        "logline": "A young explorer discovers a floating city.",
+        "animation_style": "3D",
+        "characters": [{
+            "name": "Mira",
+            "role": "Explorer",
+            "appearance": "Short dark hair and amber eyes",
+            "personality": "Curious and brave",
+            "clothing": "Blue travel jacket",
+        }],
+        "scenes": [{
+            "number": 1,
+            "location": "Ancient forest clearing",
+            "action": "Mira discovers the city.",
+            "visual_prompt": "A luminous floating city above soft clouds.",
+        }],
+    })
+    project_id = saved.json()["project_id"]
+
+    response = client.post(f"/api/v1/projects/{project_id}/render-manifest")
+
+    assert response.status_code == 200
+    manifest = response.json()
+    assert manifest["renderer"] == "blender"
+    assert manifest["status"] == "manifest_ready"
+    assert manifest["fps"] == 24
+    assert manifest["resolution"] == {"width": 1920, "height": 1080}
+    assert manifest["total_frames"] == 3 * 4 * 24
+    assert len(manifest["shots"]) == 3
+    assert manifest["shots"][0]["start_frame"] == 0
+    assert manifest["shots"][0]["end_frame"] == 95
+    assert manifest["shots"][1]["start_frame"] == 96
+    assert manifest["shots"][0]["camera_preset"] == "wide_dolly_in"
+    assert manifest["shots"][0]["animation_action"] == "look"
+    assert manifest["shots"][0]["motion_intensity"] == "subtle"
+    assert manifest["shots"][0]["environment_type"] == "forest"
+    assert manifest["characters"][0]["clothing"] == "Blue travel jacket"
+    assert any("not a rendered video" in note for note in manifest["notes"])
+
+
+def test_render_manifest_returns_404_for_unknown_project(client):
+    response = client.post("/api/v1/projects/missing/render-manifest")
+    assert response.status_code == 404
