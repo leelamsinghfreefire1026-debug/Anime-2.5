@@ -7,7 +7,7 @@ Anime AI is an Android-first project for building original 2D and 3D animated st
 - Expo + React Native + TypeScript mobile app.
 - Story creation screen with 2D / 3D style and mood selection.
 - FastAPI story-generation endpoint with a configurable OpenAI-compatible provider.
-- SQLite-backed character profiles with stable IDs and editable appearance, clothing, personality and voice notes.
+- SQLite-backed character profiles with stable IDs and editable appearance, clothing, personality and optional voice-direction notes for external voice tools.
 - Project saving that stores story scenes and links reusable character profiles.
 - Storyboard builder that expands each saved scene into establishing, medium and close-up shot directions.
 - Character reference-sheet image generation endpoint using an OpenAI-compatible Images API.
@@ -64,7 +64,7 @@ This produces a primitive-character proxy preview and a `.blend` project, not fi
 - **Current persistence:** SQLite + local PNG assets
 - **Future 3D pipeline:** Blender and Three.js
 - **Future 2D pipeline:** Rive and compatible open animation tools
-- **Future video processing:** FFmpeg
+- **Future video processing:** FFmpeg (including imported external voice/music tracks)
 - **Future cloud persistence:** PostgreSQL and object storage
 - **AI integrations:** modular provider adapters
 
@@ -99,7 +99,7 @@ For a physical Android phone, set `EXPO_PUBLIC_API_URL` to your computer's LAN I
 
 ## Current limitations
 
-Character memory, text storyboard generation and the character reference-image integration are implemented in code. The image provider has not yet been exercised with a real API key, and the Android app has not yet been built and tested on a device. Reference sheets are still 2D image assets; Production 2D/3D character rigging, voice/audio, editing and final-quality animation are future milestones. The mobile render controls and backend render-job flow have not yet been exercised on a physical Android device or a Blender-enabled host. The Blender script and background render-job API are implemented. A Blender executable still must be installed on the backend render machine; no hosted worker is provisioned and the Android app does not yet expose render-job controls.
+Character memory, text storyboard generation and the character reference-image integration are implemented in code. The image provider has not yet been exercised with a real API key, and the Android app has not yet been built and tested on a device. Reference sheets are still 2D image assets; Production 2D/3D character rigging, editing and final-quality animation are future milestones. Voice and music generation are intentionally handled by external apps; importing and mixing externally generated audio into the final video remains a planned feature. The mobile render controls and backend render-job flow have not yet been exercised on a physical Android device or a Blender-enabled host. The Blender script and background render-job API are implemented. A Blender executable still must be installed on the backend render machine; no hosted worker is provisioned and the Android app does not yet expose render-job controls.
 
 ## License
 
