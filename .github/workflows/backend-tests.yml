@@ -1,0 +1,154 @@
+name: Backend tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r backend/requirements-dev.txt
+      - name: Run backend tests
+        run: PYTHONPATH=backend pytest backend/tests
+
+  mobile-typecheck:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install mobile dependencies
+        run: npm install
+      - name: Type-check Android app
+        run: npm run typecheck
+
+  bonedry-glb-interop:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Fetch BoneDry source package
+        run: git clone --depth 1 https://github.com/wrong-nebula/bonedry.git /tmp/bonedry
+      - name: Install BoneDry WASM package from its repository
+        run: npm install --no-save /tmp/bonedry/npm
+      - name: Run BoneDry package smoke tests
+        run: npm test --prefix /tmp/bonedry/npm
+      - name: Generate an original animated character GLB with BoneDry
+        run: node backend/rendering/bonedry_generate.mjs output/bonedry
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender libegl1 libgl1 libxkbcommon0
+      - name: Verify BoneDry GLB animation imports into Blender
+        run: |
+          blender --background --python backend/rendering/verify_bonedry_glb.py -- output/bonedry/anime-ai-bonedry-walk.glb
+      - name: Upload BoneDry compatibility artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: anime-ai-bonedry-glb-probe
+          path: |
+            output/bonedry/anime-ai-bonedry-walk.glb
+            output/bonedry/anime-ai-bonedry-walk.png
+            output/bonedry/result.json
+          if-no-files-found: error
+          retention-days: 7
+
+  blender-render-smoke:
+    if: github.event_name == 'workflow_dispatch'
+    needs: bonedry-glb-interop
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Install Blender and FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender ffmpeg libegl1 libgl1 libxkbcommon0
+      - name: Download BoneDry animated GLB
+        uses: actions/download-artifact@v4
+        with:
+          name: anime-ai-bonedry-glb-probe
+          path: output/bonedry
+      - name: Prepare BoneDry character asset
+        run: |
+          mkdir -p anime_ai_models
+          cp output/bonedry/anime-ai-bonedry-walk.glb anime_ai_models/hero.glb
+      - name: Create a two-character animation preview manifest
+        run: |
+          mkdir -p output
+          cat > output/smoke-manifest.json <<'JSON'
+          {
+            "project_id": "ci-preview",
+            "title": "Anime AI two-character animation preview",
+            "fps": 12,
+            "resolution": {"width": 640, "height": 360},
+            "total_frames": 36,
+            "characters": [
+              {"name": "Original Blue Hero", "role": "lead", "appearance": "BoneDry animated original rig", "model_asset": "hero.glb"},
+              {"name": "Original Amber Companion", "role": "support", "appearance": "original amber outfit"}
+            ],
+            "shots": [
+              {
+                "shot_number": 1,
+                "scene_number": 1,
+                "start_frame": 0,
+                "end_frame": 23,
+                "camera_preset": "wide_dolly_in",
+                "animation_action": "walk",
+                "motion_intensity": "moderate",
+                "environment_type": "forest"
+              },
+              {
+                "shot_number": 2,
+                "scene_number": 1,
+                "start_frame": 24,
+                "end_frame": 35,
+                "camera_preset": "medium_tracking",
+                "animation_action": "gesture",
+                "motion_intensity": "subtle",
+                "environment_type": "city"
+              }
+            ]
+          }
+          JSON
+      - name: Render a real MP4 with Blender
+        run: |
+          blender --background --python backend/rendering/blender_animatic.py -- output/smoke-manifest.json output/preview-test.mp4
+          test -s output/preview-test.mp4
+          blender --background --python backend/rendering/verify_animatic_scene.py -- output/preview-test.blend
+          DURATION=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 output/preview-test.mp4)
+          echo "Rendered duration: $DURATION seconds"
+          python -c "import sys; d=float(sys.argv[1]); assert 2.8 <= d <= 3.2, f'Expected about 3 seconds, got {d}'" "$DURATION"
+      - name: Upload rendered MP4 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: anime-ai-preview-render
+          path: output/preview-test.mp4
+          if-no-files-found: error
+          retention-days: 7
