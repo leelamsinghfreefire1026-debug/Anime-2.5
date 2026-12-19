@@ -77,7 +77,50 @@ def draw_background(draw, width, height, environment, frame_progress):
                           (x+35, int(height*.67))], fill=(155, 125, 225))
 
 
-def draw_character(draw, x, y, scale, color, accent, action, progress, intensity):
+def expression_for(action, requested=None):
+    """Choose a readable, deterministic face expression for each action."""
+    allowed = {"neutral", "happy", "surprised", "determined", "confident", "angry"}
+    if requested in allowed:
+        return requested
+    return {
+        "celebrate": "happy",
+        "jump": "surprised",
+        "run": "determined",
+        "walk": "confident",
+        "gesture": "confident",
+    }.get(action, "neutral")
+
+
+def draw_face(draw, x, y, head, expression):
+    """Draw simple anime-inspired eyes, brows and a readable mouth."""
+    eye_y = y - head * 1.02
+    eye_gap = head * 0.34
+    eye_w = max(2, int(head * 0.13))
+    eye_h = max(3, int(head * (0.19 if expression == "surprised" else 0.13)))
+    brow_y = eye_y - head * 0.20
+    for side in (-1, 1):
+        ex = x + side * eye_gap
+        draw.ellipse((ex-eye_w, eye_y-eye_h, ex+eye_w, eye_y+eye_h), fill=(35, 30, 35))
+        brow_drop = head * (0.04 if expression == "angry" else 0)
+        draw.line((ex-eye_w*1.5, brow_y+brow_drop, ex+eye_w*1.5, brow_y-brow_drop),
+                  fill=(55, 35, 35), width=max(1, int(head*0.07)))
+    mouth_y = y - head * 0.48
+    mouth_w = max(3, int(head * 0.24))
+    if expression == "surprised":
+        draw.ellipse((x-mouth_w*.45, mouth_y-head*.10, x+mouth_w*.45, mouth_y+head*.13),
+                     outline=(115, 45, 50), width=max(1, int(head*.07)))
+    elif expression == "happy":
+        draw.arc((x-mouth_w, mouth_y-head*.12, x+mouth_w, mouth_y+head*.20),
+                 10, 170, fill=(115, 45, 50), width=max(1, int(head*.08)))
+    elif expression in {"angry", "determined"}:
+        draw.line((x-mouth_w, mouth_y+head*.03, x+mouth_w, mouth_y-head*.01),
+                  fill=(115, 45, 50), width=max(1, int(head*.07)))
+    else:
+        draw.line((x-mouth_w*.65, mouth_y, x+mouth_w*.65, mouth_y),
+                  fill=(115, 45, 50), width=max(1, int(head*.06)))
+
+
+def draw_character(draw, x, y, scale, color, accent, action, progress, intensity, expression):
     ox, oy = motion_offset(action, progress, intensity)
     x += int(ox * scale)
     y += int(oy * scale)
@@ -86,6 +129,7 @@ def draw_character(draw, x, y, scale, color, accent, action, progress, intensity
     # Hair, face, jacket and trousers are separate cutout layers.
     draw.ellipse((x-head, y-head*2, x+head, y), fill=(45, 35, 40))
     draw.ellipse((x-head*.82, y-head*1.85, x+head*.82, y-head*.12), fill=(232, 185, 150))
+    draw_face(draw, x, y, head, expression)
     draw.rounded_rectangle((x-42*scale, y+8*scale, x+42*scale, y+body),
                            radius=int(15*scale), fill=color)
     draw.rectangle((x-31*scale, y+body, x+31*scale, y+body+95*scale), fill=(45, 55, 85))
@@ -147,7 +191,8 @@ def render(manifest_path, output_path):
                     color = (65 + (index*31)%100, 105 + (index*23)%100, 175)
                     accent = (225, 190, 145)
                     draw_character(draw, cx, cy, min(width/1920, height/1080),
-                                   color, accent, action, progress, intensity)
+                                   color, accent, action, progress, intensity,
+                                   expression_for(action, character.get("expression", shot.get("expression"))))
                     name = str(character.get("name", f"Character {index+1}"))
                     draw.text((cx-70, int(height*.82)), name[:24], fill=(255,255,255))
                 frame.save(Path(temp) / f"frame-{frame_index:06d}.png")
