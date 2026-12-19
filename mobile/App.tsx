@@ -367,7 +367,7 @@ export default function App() {
             <Text style={styles.arrow}>›</Text>
           </View>
         ))}
-        <Text style={styles.footer}>Story planning, character memory, reference sheets and the render-job controls are integrated. A Blender-enabled backend worker is still required to produce the proxy MP4; final-quality character animation and audio are in development.</Text>
+        <Text style={styles.footer}>Story planning, character memory, reference sheets and the render-job controls are integrated. A Blender-enabled backend worker is still required to produce the proxy MP4; final-quality character animation is in development. Voice and music will be created in external apps; adding those tracks to the final video is planned.</Text>
       </ScrollView>
     </SafeAreaView>
   );
