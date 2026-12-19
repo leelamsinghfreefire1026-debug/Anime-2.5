@@ -243,7 +243,7 @@ export default function App() {
           </View>
         )}
 
-        {projectId ? (
+        {projectId && story?.animation_style === "3D" ? (
           <View style={styles.result}>
             <Text style={styles.resultEyebrow}>3D VIDEO PREVIEW</Text>
             <Text style={styles.cardText}>Create a low-detail cinematic proxy preview from the saved storyboard. A Blender-enabled backend worker is required.</Text>
@@ -267,6 +267,15 @@ export default function App() {
                 ) : null}
               </>
             )}
+          </View>
+        ) : null}
+
+        {projectId && story?.animation_style === "2D" ? (
+          <View style={styles.result}>
+            <Text style={styles.resultEyebrow}>2D ANIMATION</Text>
+            <Text style={styles.cardText}>
+              Your story and storyboard are saved. The 2D animation renderer is not implemented yet, so this build cannot export a 2D MP4. The current Blender preview is only available for 3D projects.
+            </Text>
           </View>
         ) : null}
 
