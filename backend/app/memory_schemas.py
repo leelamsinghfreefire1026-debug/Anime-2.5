@@ -21,6 +21,7 @@ class ProjectSaveRequest(BaseModel):
     title: str = Field(min_length=1, max_length=160)
     logline: str = Field(min_length=1, max_length=1200)
     animation_style: Literal["2D", "3D"] = "3D"
+    duration_seconds: int = Field(default=60, ge=1, le=60)
     characters: list[CharacterProfileCreate] = Field(default_factory=list, max_length=30)
     scenes: list[dict] = Field(default_factory=list, max_length=50)
 

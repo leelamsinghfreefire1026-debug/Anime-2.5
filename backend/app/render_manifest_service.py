@@ -5,7 +5,6 @@ from app.memory_store import get_project
 from app.storyboard_service import build_storyboard
 
 
-EPISODE_DURATION_SECONDS = 60
 FRAMES_PER_SECOND = 24
 RESOLUTION = {"width": 1920, "height": 1080}
 
@@ -25,7 +24,8 @@ def build_render_manifest(project_id: str) -> dict | None:
     if storyboard is None:
         return None
 
-    total_frames = EPISODE_DURATION_SECONDS * FRAMES_PER_SECOND
+    episode_duration_seconds = int(project.get("duration_seconds", 60))
+    total_frames = episode_duration_seconds * FRAMES_PER_SECOND
     source_shots = storyboard["shots"]
     shots = []
     if source_shots:
@@ -70,7 +70,7 @@ def build_render_manifest(project_id: str) -> dict | None:
         "fps": FRAMES_PER_SECOND,
         "resolution": RESOLUTION,
         "total_frames": total_frames if shots else 0,
-        "episode_duration_seconds": EPISODE_DURATION_SECONDS if shots else 0,
+        "episode_duration_seconds": episode_duration_seconds if shots else 0,
         "characters": characters,
         "shots": shots,
         "notes": [

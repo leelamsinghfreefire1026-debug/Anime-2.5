@@ -16,6 +16,7 @@ def test_render_manifest_maps_storyboard_to_frame_timeline(client):
         "title": "Skybound",
         "logline": "A young explorer discovers a floating city.",
         "animation_style": "3D",
+        "duration_seconds": 60,
         "characters": [{
             "name": "Mira",
             "role": "Explorer",
@@ -74,3 +75,20 @@ def test_render_manifest_maps_storyboard_to_frame_timeline(client):
 def test_render_manifest_returns_404_for_unknown_project(client):
     response = client.post("/api/v1/projects/missing/render-manifest")
     assert response.status_code == 404
+
+
+@pytest.mark.parametrize("duration_seconds", [15, 30, 45, 60])
+def test_render_manifest_respects_selected_duration(client, duration_seconds):
+    saved = client.post("/api/v1/projects", json={"title": "Timed short", "logline": "A concise animated story.", "animation_style": "2D", "duration_seconds": duration_seconds, "scenes": [{"number": 1, "location": "Studio", "action": "A character notices a glowing object.", "visual_prompt": "A character in a softly lit studio."}]})
+    assert saved.status_code == 201
+    project_id = saved.json()["project_id"]
+    manifest = client.post(f"/api/v1/projects/{project_id}/render-manifest").json()
+    assert manifest["episode_duration_seconds"] == duration_seconds
+    assert manifest["total_frames"] == duration_seconds * 24
+    assert sum(shot["duration_frames"] for shot in manifest["shots"]) == duration_seconds * 24
+    assert manifest["shots"][-1]["end_frame"] == duration_seconds * 24 - 1
+
+
+def test_project_rejects_duration_over_one_minute(client):
+    response = client.post("/api/v1/projects", json={"title": "Too long", "logline": "This should be rejected.", "duration_seconds": 61})
+    assert response.status_code == 422

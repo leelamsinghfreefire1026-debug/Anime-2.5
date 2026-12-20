@@ -7,7 +7,7 @@ class StoryRequest(BaseModel):
     idea: str = Field(min_length=10, max_length=2000)
     animation_style: Literal["2D", "3D"] = "3D"
     tone: str = Field(default="adventure", min_length=2, max_length=40)
-    episode_minutes: int = Field(default=3, ge=1, le=10)
+    duration_seconds: int = Field(default=60, ge=1, le=60)
 
 
 class Character(BaseModel):
@@ -30,5 +30,6 @@ class StoryResponse(BaseModel):
     title: str
     logline: str
     animation_style: Literal["2D", "3D"]
+    duration_seconds: int = Field(default=60, ge=1, le=60)
     characters: list[Character]
     scenes: list[Scene]

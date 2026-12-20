@@ -29,6 +29,9 @@ def initialize_store() -> None:
             animation_style TEXT NOT NULL, scenes_json TEXT NOT NULL,
             created_at TEXT NOT NULL
         )""")
+        project_columns = {row["name"] for row in db.execute("PRAGMA table_info(projects)")}
+        if "duration_seconds" not in project_columns:
+            db.execute("ALTER TABLE projects ADD COLUMN duration_seconds INTEGER NOT NULL DEFAULT 60")
         db.execute("""CREATE TABLE IF NOT EXISTS character_assets (
             id TEXT PRIMARY KEY, character_id TEXT NOT NULL, filename TEXT NOT NULL,
             prompt TEXT NOT NULL, created_at TEXT NOT NULL,
@@ -100,9 +103,11 @@ def save_project(data: dict[str, Any]) -> dict[str, Any]:
     character_ids: list[str] = []
     with _connect() as db:
         db.execute(
-            "INSERT INTO projects VALUES (?, ?, ?, ?, ?, ?)",
+            """INSERT INTO projects
+               (id, title, logline, animation_style, scenes_json, created_at, duration_seconds)
+               VALUES (?, ?, ?, ?, ?, ?, ?)""",
             (project_id, data["title"], data["logline"], data["animation_style"],
-             json.dumps(data.get("scenes", [])), _now()),
+             json.dumps(data.get("scenes", [])), _now(), data.get("duration_seconds", 60)),
         )
         for character in data.get("characters", []):
             now, identifier = _now(), str(uuid.uuid4())

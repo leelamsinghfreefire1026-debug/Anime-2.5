@@ -26,6 +26,7 @@ export default function App() {
   const [idea, setIdea] = useState("");
   const [style, setStyle] = useState<"2D" | "3D">("3D");
   const [tone, setTone] = useState("adventure");
+  const [durationSeconds, setDurationSeconds] = useState(60);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [story, setStory] = useState<Story | null>(null);
@@ -57,7 +58,7 @@ export default function App() {
         idea: idea.trim(),
         animation_style: style,
         tone,
-        episode_minutes: 3,
+        duration_seconds: durationSeconds,
       });
       setStory(result);
     } catch (err) {
@@ -213,6 +214,14 @@ export default function App() {
               </Pressable>
             ))}
           </View>
+          <Text style={styles.fieldLabel}>Video length · maximum 60 seconds</Text>
+          <View style={styles.modeRow}>
+            {[15, 30, 45, 60].map((seconds) => (
+              <Pressable key={seconds} onPress={() => setDurationSeconds(seconds)} style={[styles.modeButton, durationSeconds === seconds && styles.modeButtonActive]}>
+                <Text style={[styles.modeText, durationSeconds === seconds && styles.modeTextActive]}>{seconds}s</Text>
+              </Pressable>
+            ))}
+          </View>
           <Text style={styles.fieldLabel}>Story mood</Text>
           <View style={styles.modeRow}>
             {(["adventure", "comedy", "mystery"] as const).map((item) => (
@@ -249,7 +258,7 @@ export default function App() {
             <Text style={styles.cardText}>{story?.animation_style === "2D" ? "Create an experimental procedural 2D cutout animation and export a silent MP4. FFmpeg is required on the backend worker." : "Create a low-detail cinematic 3D proxy preview from the saved storyboard. A Blender-enabled backend worker is required."}</Text>
             {!renderJob ? (
               <Pressable onPress={createVideoPreview} disabled={rendering} style={styles.secondaryButton}>
-                {rendering ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.createButtonText}>Render 3D preview</Text>}
+                {rendering ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.createButtonText}>Render {story?.animation_style ?? "animation"} preview · {story?.duration_seconds ?? durationSeconds}s</Text>}
               </Pressable>
             ) : (
               <>
@@ -275,6 +284,7 @@ export default function App() {
             <Text style={styles.resultEyebrow}>YOUR STORY · {story.animation_style}</Text>
             <Text style={styles.storyTitle}>{story.title}</Text>
             <Text style={styles.logline}>{story.logline}</Text>
+            <Text style={styles.savedLabel}>VIDEO LENGTH · {story.duration_seconds}s / 60s MAX</Text>
             <View style={styles.workflowActions}>
               {!projectId ? (
                 <Pressable onPress={saveCurrentProject} disabled={saving} style={styles.secondaryButton}>

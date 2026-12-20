@@ -2,13 +2,14 @@ export type StoryRequest = {
   idea: string;
   animation_style: "2D" | "3D";
   tone: string;
-  episode_minutes: number;
+  duration_seconds: number;
 };
 
 export type Story = {
   title: string;
   logline: string;
   animation_style: "2D" | "3D";
+  duration_seconds: number;
   characters: Array<{
     name: string;
     role: string;
@@ -104,6 +105,7 @@ export type RenderManifest = {
   fps: number;
   resolution: { width: number; height: number };
   total_frames: number;
+  episode_duration_seconds: number;
   shots: Array<{
     shot_number: number;
     scene_number: number;
