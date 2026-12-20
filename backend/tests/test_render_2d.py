@@ -1,0 +1,45 @@
+from rendering.render_2d import expression_for, motion_offset, shot_palette
+
+
+def test_2d_renderer_maps_scene_environments_to_distinct_palettes():
+    assert shot_palette("forest") != shot_palette("city")
+    assert shot_palette("desert") != shot_palette("fantasy")
+    assert shot_palette("unknown") == shot_palette("studio")
+
+
+def test_2d_renderer_produces_action_dependent_motion_offsets():
+    assert motion_offset("idle", 0.25) != motion_offset("idle", 0.75)
+    assert motion_offset("walk", 0.25, "energetic") != (0, 0)
+    assert motion_offset("jump", 0.5, "energetic")[1] < 0
+
+
+
+def test_2d_renderer_selects_action_appropriate_expressions():
+    assert expression_for("celebrate") == "happy"
+    assert expression_for("jump") == "surprised"
+    assert expression_for("run") == "determined"
+    assert expression_for("idle") == "neutral"
+    assert expression_for("idle", "angry") == "angry"
+    assert expression_for("idle", "unknown") == "neutral"
+
+
+
+def test_character_manifest_colors_accept_hex_and_rgb_values():
+    from rendering.render_2d import color_value
+
+    assert color_value("#12aBef", (0, 0, 0)) == (18, 171, 239)
+    assert color_value([12, 34, 56], (0, 0, 0)) == (12, 34, 56)
+    assert color_value([256, 0, 0], (1, 2, 3)) == (1, 2, 3)
+    assert color_value("invalid", (1, 2, 3)) == (1, 2, 3)
+
+
+
+def test_walk_and_run_have_distinct_cycle_motion():
+    from rendering.render_2d import motion_offset
+
+    walk_start = motion_offset("walk", 0.25, "moderate")
+    walk_end = motion_offset("walk", 0.75, "moderate")
+    run_start = motion_offset("run", 0.25, "moderate")
+    assert walk_start != walk_end
+    assert run_start != walk_start
+    assert run_start != walk_end
