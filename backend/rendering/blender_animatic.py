@@ -127,8 +127,9 @@ def add_character(name, x, body_mat, accent_mat):
     head_detail("mouth", 0.035, (x, -0.333, 2.045), (1.8, 0.35, 0.42), mouth_mat)
 
     # Hair cap and swept fringe give the proxy a recognizable anime silhouette.
-    head_detail("hair_cap", 0.34, (x, 0.015, 2.365), (1.02, 0.98, 0.58), hair_mat)
-    head_detail("hair_fringe", 0.19, (x - 0.045, -0.255, 2.285), (1.55, 0.55, 0.62), hair_mat)
+    # Keep the cap and fringe above/behind the eye line so facial features remain visible.
+    head_detail("hair_cap", 0.34, (x, 0.015, 2.50), (1.02, 0.98, 0.38), hair_mat)
+    head_detail("hair_fringe", 0.19, (x - 0.045, -0.16, 2.40), (1.45, 0.40, 0.42), hair_mat)
     head_detail("side_hair_left", 0.15, (x - 0.285, -0.015, 2.13), (0.55, 0.8, 1.25), hair_mat)
     head_detail("side_hair_right", 0.15, (x + 0.285, -0.015, 2.13), (0.55, 0.8, 1.25), hair_mat)
 
