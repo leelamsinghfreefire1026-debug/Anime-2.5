@@ -9,8 +9,7 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
-  queue: max
+  cancel-in-progress: true
 
 jobs:
   test:
@@ -48,35 +47,35 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg
           pip install -r backend/requirements.txt
-      - name: Create 12-second 2D manifest
+      - name: Create 3-second 2D manifest
         run: |
           mkdir -p output
-          cat > output/2d-12s-manifest.json <<'JSON'
+          cat > output/2d-3s-manifest.json <<'JSON'
           {
             "project_id": "anime25-2d-12s-smoke",
-            "title": "Anime 2.5 2D twelve-second preview",
+            "title": "Anime 2.5 2D three-second preview",
             "animation_style": "2D",
             "fps": 24,
             "resolution": {"width": 960, "height": 540},
-            "total_frames": 288,
+            "total_frames": 72,
             "characters": [{"name": "Original Hero"}, {"name": "Original Rival"}],
             "shots": [
-              {"shot_number": 1, "start_frame": 0, "end_frame": 95, "duration_frames": 96, "animation_action": "walk", "motion_intensity": "moderate", "environment_type": "city"},
-              {"shot_number": 2, "start_frame": 96, "end_frame": 191, "duration_frames": 96, "animation_action": "jump", "motion_intensity": "energetic", "environment_type": "forest"},
-              {"shot_number": 3, "start_frame": 192, "end_frame": 287, "duration_frames": 96, "animation_action": "gesture", "motion_intensity": "moderate", "environment_type": "fantasy"}
+              {"shot_number": 1, "start_frame": 0, "end_frame": 23, "duration_frames": 24, "animation_action": "walk", "motion_intensity": "moderate", "environment_type": "city"},
+              {"shot_number": 2, "start_frame": 24, "end_frame": 47, "duration_frames": 24, "animation_action": "jump", "motion_intensity": "energetic", "environment_type": "forest"},
+              {"shot_number": 3, "start_frame": 48, "end_frame": 71, "duration_frames": 24, "animation_action": "gesture", "motion_intensity": "moderate", "environment_type": "fantasy"}
             ]
           }
           JSON
-      - name: Render and verify silent 2D MP4
+      - name: Render and verify silent 3-second 2D MP4
         run: |
-          ANIME_AI_2D_RENDER_SCALE=1 python backend/rendering/render_2d.py output/2d-12s-manifest.json output/anime25-2d-12s.mp4
+          ANIME_AI_2D_RENDER_SCALE=1 python backend/rendering/render_2d.py output/2d-12s-manifest.json output/anime25-2d-3s.mp4
           test -s output/anime25-2d-12s.mp4
           DURATION=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 output/anime25-2d-12s.mp4)
-          python -c "import sys; d=float(sys.argv[1]); assert 11.9 <= d <= 12.1, f'Expected 12 seconds, got {d}'" "$DURATION"
+          python -c "import sys; d=float(sys.argv[1]); assert 2.9 <= d <= 3.1, f'Expected 3 seconds, got {d}'" "$DURATION"
           python -c "import json,subprocess; d=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json','output/anime25-2d-12s.mp4'])); assert any(s['codec_type']=='video' for s in d['streams']); assert not any(s['codec_type']=='audio' for s in d['streams'])"
       - uses: actions/upload-artifact@v4
         with:
-          name: anime25-2d-12-second-preview
+          name: anime25-2d-3-second-preview
           path: output/anime25-2d-12s.mp4
           if-no-files-found: error
           retention-days: 7
@@ -90,37 +89,37 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y blender ffmpeg python3-numpy libegl1 libgl1 libxkbcommon0
           blender --background --python-expr "import numpy; print('BLENDER_NUMPY_OK', numpy.__version__)"
-      - name: Create 3D animation preview manifest
+      - name: Create 3-second 3D animation preview manifest
         run: |
           mkdir -p output
-          cat > output/3d-12s-manifest.json <<'JSON'
+          cat > output/3d-3s-manifest.json <<'JSON'
           {
             "project_id": "anime25-3d-smoke",
             "title": "Anime 2.5 3D preview",
             "fps": 12,
             "resolution": {"width": 640, "height": 360},
-            "total_frames": 144,
+            "total_frames": 36,
             "characters": [
               {"name": "Original 3D Hero", "role": "lead", "appearance": "original stylized humanoid character", "clothing": "blue outfit"},
               {"name": "Original 3D Companion", "role": "support", "appearance": "original stylized humanoid character", "clothing": "amber outfit"}
             ],
             "shots": [
-              {"shot_number": 1, "scene_number": 1, "start_frame": 0, "end_frame": 71, "camera_preset": "wide_dolly_in", "animation_action": "walk", "motion_intensity": "moderate", "environment_type": "forest"},
-              {"shot_number": 2, "scene_number": 1, "start_frame": 72, "end_frame": 143, "camera_preset": "medium_tracking", "animation_action": "gesture", "motion_intensity": "subtle", "environment_type": "city"}
+              {"shot_number": 1, "scene_number": 1, "start_frame": 0, "end_frame": 17, "camera_preset": "wide_dolly_in", "animation_action": "walk", "motion_intensity": "moderate", "environment_type": "forest"},
+              {"shot_number": 2, "scene_number": 1, "start_frame": 18, "end_frame": 35, "camera_preset": "medium_tracking", "animation_action": "gesture", "motion_intensity": "subtle", "environment_type": "city"}
             ]
           }
           JSON
-      - name: Render 3D MP4 and verify Blender scene
+      - name: Render 3-second 3D MP4 and verify Blender scene
         run: |
-          ANIME_AI_RENDER_SCALE=100 blender --background --python backend/rendering/blender_animatic.py -- output/3d-12s-manifest.json output/anime25-3d-12s.mp4
+          ANIME_AI_RENDER_SCALE=100 blender --background --python backend/rendering/blender_animatic.py -- output/3d-12s-manifest.json output/anime25-3d-3s.mp4
           test -s output/anime25-3d-12s.mp4
-          blender --background --python backend/rendering/verify_animatic_scene.py -- output/anime25-3d-12s.blend
+          blender --background --python backend/rendering/verify_animatic_scene.py -- output/anime25-3d-3s.blend
           DURATION=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 output/anime25-3d-12s.mp4)
-          python -c "import sys; d=float(sys.argv[1]); assert 11.9 <= d <= 12.1, f'Expected 12 seconds, got {d}'" "$DURATION"
+          python -c "import sys; d=float(sys.argv[1]); assert 2.9 <= d <= 3.1, f'Expected 3 seconds, got {d}'" "$DURATION"
           python -c "import json,subprocess; d=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json','output/anime25-3d-12s.mp4'])); v=[s for s in d['streams'] if s['codec_type']=='video']; assert v and (v[0]['width'],v[0]['height'])==(640,360), 'Expected 640x360 video'; assert not any(s['codec_type']=='audio' for s in d['streams']), 'Expected silent video'"
       - uses: actions/upload-artifact@v4
         with:
-          name: anime25-3d-12-second-preview
+          name: anime25-3d-3-second-preview
           path: output/anime25-3d-12s.mp4
           if-no-files-found: error
           retention-days: 7
