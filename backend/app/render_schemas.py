@@ -28,6 +28,7 @@ class RenderManifestResponse(BaseModel):
     fps: int = Field(default=24, ge=1, le=120)
     resolution: dict[str, int]
     total_frames: int
+    episode_duration_seconds: int = Field(default=0, ge=0)
     characters: list[dict[str, str]]
     shots: list[RenderShot]
     notes: list[str]

@@ -5,7 +5,7 @@ from app.memory_store import get_project
 from app.storyboard_service import build_storyboard
 
 
-SHOT_DURATION_SECONDS = 4
+EPISODE_DURATION_SECONDS = 60
 FRAMES_PER_SECOND = 24
 RESOLUTION = {"width": 1920, "height": 1080}
 
@@ -25,17 +25,24 @@ def build_render_manifest(project_id: str) -> dict | None:
     if storyboard is None:
         return None
 
-    duration_frames = SHOT_DURATION_SECONDS * FRAMES_PER_SECOND
+    total_frames = EPISODE_DURATION_SECONDS * FRAMES_PER_SECOND
+    source_shots = storyboard["shots"]
     shots = []
-    for index, shot in enumerate(storyboard["shots"]):
-        start_frame = index * duration_frames
-        shots.append({
-            **shot,
-            "start_frame": start_frame,
-            "end_frame": start_frame + duration_frames - 1,
-            "duration_frames": duration_frames,
-            "camera_preset": CAMERA_PRESETS.get(shot["shot_type"], "medium_tracking"),
-        })
+    if source_shots:
+        base_frames, extra_frames = divmod(total_frames, len(source_shots))
+        next_start_frame = 0
+        for index, shot in enumerate(source_shots):
+            duration_frames = base_frames + (1 if index < extra_frames else 0)
+            start_frame = next_start_frame
+            end_frame = start_frame + duration_frames - 1
+            shots.append({
+                **shot,
+                "start_frame": start_frame,
+                "end_frame": end_frame,
+                "duration_frames": duration_frames,
+                "camera_preset": CAMERA_PRESETS.get(shot["shot_type"], "medium_tracking"),
+            })
+            next_start_frame = end_frame + 1
 
     model_dir = Path(os.getenv("ANIME_AI_MODEL_DIR", "anime_ai_models"))
     characters = []
@@ -62,7 +69,8 @@ def build_render_manifest(project_id: str) -> dict | None:
         "status": "manifest_ready",
         "fps": FRAMES_PER_SECOND,
         "resolution": RESOLUTION,
-        "total_frames": len(shots) * duration_frames,
+        "total_frames": total_frames if shots else 0,
+        "episode_duration_seconds": EPISODE_DURATION_SECONDS if shots else 0,
         "characters": characters,
         "shots": shots,
         "notes": [

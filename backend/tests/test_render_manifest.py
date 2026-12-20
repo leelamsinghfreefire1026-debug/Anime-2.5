@@ -40,11 +40,16 @@ def test_render_manifest_maps_storyboard_to_frame_timeline(client):
     assert manifest["status"] == "manifest_ready"
     assert manifest["fps"] == 24
     assert manifest["resolution"] == {"width": 1920, "height": 1080}
-    assert manifest["total_frames"] == 3 * 4 * 24
+    assert manifest["total_frames"] == 60 * 24
+    assert manifest["episode_duration_seconds"] == 60
+    assert len(manifest["shots"]) == 3
     assert len(manifest["shots"]) == 3
     assert manifest["shots"][0]["start_frame"] == 0
-    assert manifest["shots"][0]["end_frame"] == 95
-    assert manifest["shots"][1]["start_frame"] == 96
+    assert manifest["shots"][0]["end_frame"] == 159
+    assert manifest["shots"][0]["duration_frames"] == 160
+    assert manifest["shots"][1]["start_frame"] == 160
+    assert manifest["shots"][-1]["end_frame"] == 1439
+    assert sum(shot["duration_frames"] for shot in manifest["shots"]) == 60 * 24
     assert manifest["shots"][0]["camera_preset"] == "wide_dolly_in"
     assert manifest["shots"][0]["animation_action"] == "look"
     assert manifest["shots"][0]["motion_intensity"] == "subtle"
