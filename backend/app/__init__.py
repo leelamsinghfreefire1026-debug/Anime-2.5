@@ -1,1 +1,0 @@
-"""Anime AI backend application."""

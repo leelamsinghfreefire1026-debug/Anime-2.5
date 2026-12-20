@@ -1,0 +1,58 @@
+name: Anime 3D 12-second milestone
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/3d-12s-milestone.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: anime25-3d-12s-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  render-3d-12s:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender and FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender ffmpeg python3-numpy libegl1 libgl1 libxkbcommon0
+          blender --background --python-expr "import numpy; print('BLENDER_NUMPY_OK', numpy.__version__)"
+      - name: Create 12-second multi-shot 3D manifest
+        run: |
+          mkdir -p output
+          cat > output/3d-12s-manifest.json <<'JSON'
+          {
+            "project_id": "anime25-3d-12s-milestone",
+            "title": "Anime 2.5 12-second 3D milestone",
+            "fps": 12,
+            "resolution": {"width": 640, "height": 360},
+            "total_frames": 144,
+            "characters": [
+              {"name": "Original 3D Hero", "role": "lead", "appearance": "original stylized humanoid anime character with detailed face and hair", "clothing": "blue outfit"},
+              {"name": "Original 3D Companion", "role": "support", "appearance": "original stylized humanoid anime character", "clothing": "amber outfit"}
+            ],
+            "shots": [
+              {"shot_number": 1, "scene_number": 1, "start_frame": 0, "end_frame": 47, "camera_preset": "wide_dolly_in", "animation_action": "walk", "motion_intensity": "moderate", "environment_type": "forest"},
+              {"shot_number": 2, "scene_number": 1, "start_frame": 48, "end_frame": 95, "camera_preset": "medium_tracking", "animation_action": "gesture", "motion_intensity": "subtle", "environment_type": "city"},
+              {"shot_number": 3, "scene_number": 2, "start_frame": 96, "end_frame": 143, "camera_preset": "wide_dolly_in", "animation_action": "celebrate", "motion_intensity": "moderate", "environment_type": "fantasy"}
+            ]
+          }
+          JSON
+      - name: Render 12-second 3D MP4 and verify scene
+        run: |
+          ANIME_AI_RENDER_SCALE=100 blender --background --python backend/rendering/blender_animatic.py -- output/3d-12s-manifest.json output/anime25-3d-12s.mp4
+          test -s output/anime25-3d-12s.mp4
+          blender --background --python backend/rendering/verify_animatic_scene.py -- output/anime25-3d-12s.blend
+          DURATION=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 output/anime25-3d-12s.mp4)
+          python -c "import sys; d=float(sys.argv[1]); assert 11.9 <= d <= 12.1, f'Expected 12 seconds, got {d}'" "$DURATION"
+          python -c "import json,subprocess; d=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json','output/anime25-3d-12s.mp4'])); v=[s for s in d['streams'] if s['codec_type']=='video']; assert v and (v[0]['width'],v[0]['height'])==(640,360), 'Expected 640x360 video'; assert not any(s['codec_type']=='audio' for s in d['streams']), 'Expected silent video'"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anime25-3d-12-second-milestone
+          path: output/anime25-3d-12s.mp4
+          if-no-files-found: error
+          retention-days: 7
