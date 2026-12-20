@@ -23,12 +23,26 @@ def test_render_manifest_maps_storyboard_to_frame_timeline(client):
             "personality": "Curious and brave",
             "clothing": "Blue travel jacket",
         }],
-        "scenes": [{
-            "number": 1,
-            "location": "Ancient forest clearing",
-            "action": "Mira discovers the city.",
-            "visual_prompt": "A luminous floating city above soft clouds.",
-        }],
+        "scenes": [
+            {
+                "number": 1,
+                "location": "Ancient forest clearing",
+                "action": "Mira discovers the city.",
+                "visual_prompt": "A luminous floating city above soft clouds.",
+            },
+            {
+                "number": 2,
+                "location": "Forest bridge",
+                "action": "Mira walks toward the floating city.",
+                "visual_prompt": "Mira crosses an ancient bridge.",
+            },
+            {
+                "number": 3,
+                "location": "Floating city",
+                "action": "Mira celebrates the discovery.",
+                "visual_prompt": "The city glows in the distance.",
+            },
+        ],
     })
     project_id = saved.json()["project_id"]
 
@@ -42,8 +56,7 @@ def test_render_manifest_maps_storyboard_to_frame_timeline(client):
     assert manifest["resolution"] == {"width": 1920, "height": 1080}
     assert manifest["total_frames"] == 60 * 24
     assert manifest["episode_duration_seconds"] == 60
-    assert len(manifest["shots"]) == 3
-    assert len(manifest["shots"]) == 3
+    assert len(manifest["shots"]) == 9
     assert manifest["shots"][0]["start_frame"] == 0
     assert manifest["shots"][0]["end_frame"] == 159
     assert manifest["shots"][0]["duration_frames"] == 160
