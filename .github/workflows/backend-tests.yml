@@ -73,7 +73,6 @@ jobs:
           test -s output/anime25-2d-12s.mp4
           DURATION=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 output/anime25-2d-12s.mp4)
           python -c "import sys; d=float(sys.argv[1]); assert 11.9 <= d <= 12.1, f'Expected 12 seconds, got {d}'" "$DURATION"
-          python -c "import json,subprocess; d=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json','output/anime25-3d-12s.mp4'])); v=[s for s in d['streams'] if s['codec_type']=='video']; assert v and (v[0]['width'],v[0]['height'])==(640,360), 'Expected 640x360 video'; assert not any(s['codec_type']=='audio' for s in d['streams']), 'Expected silent video'"
           python -c "import json,subprocess; d=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json','output/anime25-2d-12s.mp4'])); assert any(s['codec_type']=='video' for s in d['streams']); assert not any(s['codec_type']=='audio' for s in d['streams'])"
       - uses: actions/upload-artifact@v4
         with:
@@ -118,6 +117,7 @@ jobs:
           blender --background --python backend/rendering/verify_animatic_scene.py -- output/anime25-3d-12s.blend
           DURATION=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 output/anime25-3d-12s.mp4)
           python -c "import sys; d=float(sys.argv[1]); assert 11.9 <= d <= 12.1, f'Expected 12 seconds, got {d}'" "$DURATION"
+          python -c "import json,subprocess; d=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json','output/anime25-3d-12s.mp4'])); v=[s for s in d['streams'] if s['codec_type']=='video']; assert v and (v[0]['width'],v[0]['height'])==(640,360), 'Expected 640x360 video'; assert not any(s['codec_type']=='audio' for s in d['streams']), 'Expected silent video'"
       - uses: actions/upload-artifact@v4
         with:
           name: anime25-3d-12-second-preview
