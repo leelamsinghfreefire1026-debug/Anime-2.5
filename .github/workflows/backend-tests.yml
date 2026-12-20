@@ -52,7 +52,7 @@ jobs:
           mkdir -p output
           cat > output/2d-3s-manifest.json <<'JSON'
           {
-            "project_id": "anime25-2d-12s-smoke",
+            "project_id": "anime25-2d-3s-smoke",
             "title": "Anime 2.5 2D three-second preview",
             "animation_style": "2D",
             "fps": 24,
@@ -68,15 +68,15 @@ jobs:
           JSON
       - name: Render and verify silent 3-second 2D MP4
         run: |
-          ANIME_AI_2D_RENDER_SCALE=1 python backend/rendering/render_2d.py output/2d-12s-manifest.json output/anime25-2d-3s.mp4
-          test -s output/anime25-2d-12s.mp4
-          DURATION=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 output/anime25-2d-12s.mp4)
+          ANIME_AI_2D_RENDER_SCALE=1 python backend/rendering/render_2d.py output/2d-3s-manifest.json output/anime25-2d-3s.mp4
+          test -s output/anime25-2d-3s.mp4
+          DURATION=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 output/anime25-2d-3s.mp4)
           python -c "import sys; d=float(sys.argv[1]); assert 2.9 <= d <= 3.1, f'Expected 3 seconds, got {d}'" "$DURATION"
-          python -c "import json,subprocess; d=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json','output/anime25-2d-12s.mp4'])); assert any(s['codec_type']=='video' for s in d['streams']); assert not any(s['codec_type']=='audio' for s in d['streams'])"
+          python -c "import json,subprocess; d=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json','output/anime25-2d-3s.mp4'])); assert any(s['codec_type']=='video' for s in d['streams']); assert not any(s['codec_type']=='audio' for s in d['streams'])"
       - uses: actions/upload-artifact@v4
         with:
           name: anime25-2d-3-second-preview
-          path: output/anime25-2d-12s.mp4
+          path: output/anime25-2d-3s.mp4
           if-no-files-found: error
           retention-days: 7
 
@@ -111,15 +111,15 @@ jobs:
           JSON
       - name: Render 3-second 3D MP4 and verify Blender scene
         run: |
-          ANIME_AI_RENDER_SCALE=100 blender --background --python backend/rendering/blender_animatic.py -- output/3d-12s-manifest.json output/anime25-3d-3s.mp4
-          test -s output/anime25-3d-12s.mp4
+          ANIME_AI_RENDER_SCALE=100 blender --background --python backend/rendering/blender_animatic.py -- output/3d-3s-manifest.json output/anime25-3d-3s.mp4
+          test -s output/anime25-3d-3s.mp4
           blender --background --python backend/rendering/verify_animatic_scene.py -- output/anime25-3d-3s.blend
-          DURATION=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 output/anime25-3d-12s.mp4)
+          DURATION=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 output/anime25-3d-3s.mp4)
           python -c "import sys; d=float(sys.argv[1]); assert 2.9 <= d <= 3.1, f'Expected 3 seconds, got {d}'" "$DURATION"
-          python -c "import json,subprocess; d=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json','output/anime25-3d-12s.mp4'])); v=[s for s in d['streams'] if s['codec_type']=='video']; assert v and (v[0]['width'],v[0]['height'])==(640,360), 'Expected 640x360 video'; assert not any(s['codec_type']=='audio' for s in d['streams']), 'Expected silent video'"
+          python -c "import json,subprocess; d=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json','output/anime25-3d-3s.mp4'])); v=[s for s in d['streams'] if s['codec_type']=='video']; assert v and (v[0]['width'],v[0]['height'])==(640,360), 'Expected 640x360 video'; assert not any(s['codec_type']=='audio' for s in d['streams']), 'Expected silent video'"
       - uses: actions/upload-artifact@v4
         with:
           name: anime25-3d-3-second-preview
-          path: output/anime25-3d-12s.mp4
+          path: output/anime25-3d-3s.mp4
           if-no-files-found: error
           retention-days: 7
