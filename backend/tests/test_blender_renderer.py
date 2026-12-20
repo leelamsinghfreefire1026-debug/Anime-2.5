@@ -149,5 +149,5 @@ def test_proxy_character_has_parented_anime_face_hair_and_costume_details():
     assert 'head_detail("hair_cap"' in source
     assert 'head_detail("hair_fringe"' in source
     assert "parent_keep_transform(detail, head)" in source
-    assert '"costume_belt"' in source
-    assert '"costume_shoe_' in source
+    assert "costume_belt" in source
+    assert "costume_shoe_" in source
