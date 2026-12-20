@@ -1,4 +1,5 @@
 name: Anime 3D 12-second milestone
+# Trigger a fresh milestone run after restoring the complete source tree.
 
 on:
   push:
