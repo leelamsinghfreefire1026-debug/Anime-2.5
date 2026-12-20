@@ -92,16 +92,65 @@ def add_character(name, x, body_mat, accent_mat):
         parent_keep_transform(leg, leg_pivot)
         limbs.append(leg_pivot)
 
-    # Small contrasting eyes make the head read clearly in a wide shot.
-    eye_mat = material(name + " eye detail", (0.035, 0.045, 0.075), roughness=0.35)
-    for side in (-1, 1):
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=0.045,
-            location=(x + side * 0.12, -0.302, 2.16))
-        eye = bpy.context.object
-        eye.name = f"{name}_proxy_eye_{side}"
-        eye.data.materials.append(eye_mat)
+    # Stylized anime-inspired face: sclera, irises, pupils, brows and mouth.
+    # Face details are parented to the head so they follow every head movement.
+    eye_white = material(name + " eye whites", (0.96, 0.98, 1.0), roughness=0.28)
+    iris_mat = material(name + " iris", (0.08, 0.42, 0.82), metallic=0.08, roughness=0.28)
+    pupil_mat = material(name + " pupils", (0.012, 0.018, 0.035), roughness=0.22)
+    hair_mat = material(name + " hair", (0.035, 0.055, 0.11), roughness=0.48)
+    brow_mat = material(name + " eyebrows", (0.055, 0.045, 0.06), roughness=0.55)
+    mouth_mat = material(name + " mouth", (0.28, 0.065, 0.08), roughness=0.5)
+
+    def head_detail(label, radius, location, scale, mat):
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=12, radius=radius, location=location)
+        detail = bpy.context.object
+        detail.name = f"{name}_face_{label}"
+        detail.scale = scale
+        detail.data.materials.append(mat)
         bpy.ops.object.shade_smooth()
-        limbs.append(eye)
+        parent_keep_transform(detail, head)
+        return detail
+
+    for side in (-1, 1):
+        head_detail(f"eye_white_{side}", 0.07, (x + side * 0.12, -0.302, 2.16), (1.0, 0.52, 1.0), eye_white)
+        head_detail(f"iris_{side}", 0.045, (x + side * 0.12, -0.344, 2.16), (1.0, 0.42, 1.0), iris_mat)
+        head_detail(f"pupil_{side}", 0.025, (x + side * 0.12, -0.365, 2.16), (1.0, 0.38, 1.0), pupil_mat)
+        bpy.ops.mesh.primitive_cube_add(size=1, location=(x + side * 0.12, -0.325, 2.255))
+        brow = bpy.context.object
+        brow.name = f"{name}_face_brow_{side}"
+        brow.dimensions = (0.15, 0.035, 0.028)
+        brow.rotation_euler.y = math.radians(-side * 8)
+        brow.data.materials.append(brow_mat)
+        parent_keep_transform(brow, head)
+
+    head_detail("nose", 0.025, (x, -0.333, 2.105), (0.8, 0.7, 1.0), accent_mat)
+    head_detail("mouth", 0.035, (x, -0.333, 2.045), (1.8, 0.35, 0.42), mouth_mat)
+
+    # Hair cap and swept fringe give the proxy a recognizable anime silhouette.
+    head_detail("hair_cap", 0.34, (x, 0.015, 2.365), (1.02, 0.98, 0.58), hair_mat)
+    head_detail("hair_fringe", 0.19, (x - 0.045, -0.255, 2.285), (1.55, 0.55, 0.62), hair_mat)
+    head_detail("side_hair_left", 0.15, (x - 0.285, -0.015, 2.13), (0.55, 0.8, 1.25), hair_mat)
+    head_detail("side_hair_right", 0.15, (x + 0.285, -0.015, 2.13), (0.55, 0.8, 1.25), hair_mat)
+
+    # Small costume accents add separation between torso, waist and footwear.
+    belt_mat = material(name + " costume trim", (0.92, 0.62, 0.18), metallic=0.18, roughness=0.42)
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.31, minor_radius=0.025, major_segments=32, minor_segments=8, location=(x, 0, 1.02))
+    belt = bpy.context.object
+    belt.name = f"{name}_costume_belt"
+    belt.data.materials.append(belt_mat)
+    parent_keep_transform(belt, body)
+
+    for side in (-1, 1):
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=8, radius=0.16,
+            location=(x + side * 0.20, -0.07, 0.12))
+        shoe = bpy.context.object
+        shoe.name = f"{name}_costume_shoe_{side}"
+        shoe.scale = (1.0, 1.5, 0.62)
+        shoe.data.materials.append(belt_mat)
+        bpy.ops.object.shade_smooth()
+        # Keep shoes attached to their corresponding animated leg pivot.
+        leg_pivot = next(p for p in limbs if f"leg_{side}_pivot" in p.name)
+        parent_keep_transform(shoe, leg_pivot)
 
     return body, head, limbs
 
