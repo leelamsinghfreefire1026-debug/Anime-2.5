@@ -143,9 +143,9 @@ def test_renderer_builds_story_driven_environment_sets():
 def test_proxy_character_has_parented_anime_face_hair_and_costume_details():
     script = Path(__file__).resolve().parents[1] / "rendering" / "blender_animatic.py"
     source = script.read_text(encoding="utf-8")
-    assert 'head_detail("eye_white_' in source
-    assert 'head_detail("iris_' in source
-    assert 'head_detail("pupil_' in source
+    assert 'head_detail(f"eye_white_{side}"' in source
+    assert 'head_detail(f"iris_{side}"' in source
+    assert 'head_detail(f"pupil_{side}"' in source
     assert 'head_detail("hair_cap"' in source
     assert 'head_detail("hair_fringe"' in source
     assert "parent_keep_transform(detail, head)" in source
