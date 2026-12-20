@@ -93,7 +93,7 @@ def add_character(name, x, body_mat, accent_mat):
         limbs.append(leg_pivot)
 
     # Stylized anime-inspired face: sclera, irises, pupils, brows and mouth.
-    # Face details are parented to the head so they follow every head movement.
+    # Face details are parented to the head and pushed forward beyond the head surface so they remain visible.
     eye_white = material(name + " eye whites", (0.96, 0.98, 1.0), roughness=0.28)
     iris_mat = material(name + " iris", (0.08, 0.42, 0.82), metallic=0.08, roughness=0.28)
     pupil_mat = material(name + " pupils", (0.012, 0.018, 0.035), roughness=0.22)
@@ -112,10 +112,10 @@ def add_character(name, x, body_mat, accent_mat):
         return detail
 
     for side in (-1, 1):
-        head_detail(f"eye_white_{side}", 0.07, (x + side * 0.12, -0.302, 2.16), (1.0, 0.52, 1.0), eye_white)
-        head_detail(f"iris_{side}", 0.045, (x + side * 0.12, -0.344, 2.16), (1.0, 0.42, 1.0), iris_mat)
-        head_detail(f"pupil_{side}", 0.025, (x + side * 0.12, -0.365, 2.16), (1.0, 0.38, 1.0), pupil_mat)
-        bpy.ops.mesh.primitive_cube_add(size=1, location=(x + side * 0.12, -0.325, 2.255))
+        head_detail(f"eye_white_{side}", 0.07, (x + side * 0.12, -0.405, 2.16), (1.0, 0.78, 1.0), eye_white)
+        head_detail(f"iris_{side}", 0.045, (x + side * 0.12, -0.458, 2.16), (1.0, 0.72, 1.0), iris_mat)
+        head_detail(f"pupil_{side}", 0.025, (x + side * 0.12, -0.485, 2.16), (1.0, 0.68, 1.0), pupil_mat)
+        bpy.ops.mesh.primitive_cube_add(size=1, location=(x + side * 0.12, -0.425, 2.255))
         brow = bpy.context.object
         brow.name = f"{name}_face_brow_{side}"
         brow.dimensions = (0.15, 0.035, 0.028)
@@ -123,8 +123,8 @@ def add_character(name, x, body_mat, accent_mat):
         brow.data.materials.append(brow_mat)
         parent_keep_transform(brow, head)
 
-    head_detail("nose", 0.025, (x, -0.333, 2.105), (0.8, 0.7, 1.0), accent_mat)
-    head_detail("mouth", 0.035, (x, -0.333, 2.045), (1.8, 0.35, 0.42), mouth_mat)
+    head_detail("nose", 0.025, (x, -0.425, 2.105), (0.8, 0.7, 1.0), accent_mat)
+    head_detail("mouth", 0.035, (x, -0.415, 2.045), (1.8, 0.35, 0.42), mouth_mat)
 
     # Hair cap and swept fringe give the proxy a recognizable anime silhouette.
     # Keep the cap and fringe above/behind the eye line so facial features remain visible.
