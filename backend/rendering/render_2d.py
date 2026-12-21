@@ -255,9 +255,28 @@ def leg_pose(action, side, facing, progress):
     return None
 
 
+def draw_headband(draw, x, y, head, color, style="metal_plate"):
+    """Draw a compact ninja-style forehead band with a simple engraved plate."""
+    if style not in {"metal_plate", "plain"}:
+        return
+    band_y = y - head * 1.48
+    half_width = head * 0.82
+    band_height = max(3, int(head * 0.20))
+    outline = (28, 28, 38)
+    draw.rounded_rectangle((x-half_width, band_y, x+half_width, band_y+band_height), radius=max(1, int(head*0.06)), fill=color, outline=outline, width=max(1, int(head*0.045)))
+    if style == "metal_plate":
+        plate_w, plate_h = head*0.62, head*0.34
+        plate_box = (x-plate_w/2, band_y-band_height*0.22, x+plate_w/2, band_y+band_height*1.22)
+        draw.rounded_rectangle(plate_box, radius=max(1, int(head*.07)), fill=(170, 181, 190), outline=outline, width=max(1, int(head*.055)))
+        draw.line((x-plate_w*.34, band_y+band_height*.05, x+plate_w*.34, band_y+band_height*.05), fill=(225, 232, 236), width=max(1, int(head*.035)))
+        mark = max(2, int(head*.10))
+        draw.arc((x-mark, band_y, x+mark, band_y+band_height), 35, 300, fill=(65, 72, 82), width=max(1, int(head*.045)))
+
+
 def draw_character(draw, x, y, scale, color, accent, action, progress, intensity, expression,
                    hair_style="short", hair_color=(45, 35, 40), pants_color=(45, 55, 85),
-                   outfit_accent=(235, 210, 160), facing=1):
+                   outfit_accent=(235, 210, 160), facing=1,
+                   headband_style=None, headband_color=(45, 48, 58)):
     ox, oy = motion_offset(action, progress, intensity)
     x += int(ox * scale)
     y += int(oy * scale)
@@ -267,6 +286,8 @@ def draw_character(draw, x, y, scale, color, accent, action, progress, intensity
     draw_hair(draw, x, y, head, hair_style, hair_color, scale)
     draw.ellipse((x-head*.82, y-head*1.85, x+head*.82, y-head*.12), fill=(232, 185, 150))
     draw_face(draw, x, y, head, expression)
+    if headband_style:
+        draw_headband(draw, x, y, head, headband_color, headband_style)
     draw.rounded_rectangle((x-42*scale, y+8*scale, x+42*scale, y+body),
                            radius=int(15*scale), fill=color)
     draw.polygon([(x-19*scale, y+12*scale), (x, y+42*scale),
@@ -423,6 +444,8 @@ def render(manifest_path, output_path):
                         hair_color=color_value(character.get("hair_color"), (45, 35, 40)),
                         pants_color=color_value(character.get("pants_color"), (45, 55, 85)),
                         outfit_accent=color_value(character.get("outfit_accent"), (235, 210, 160)),
+                        headband_style=character.get("headband_style"),
+                        headband_color=color_value(character.get("headband_color"), (45, 48, 58)),
                         facing=int(character.get("facing", 1 if index == 0 else -1)) if str(character.get("facing", 1 if index == 0 else -1)) in {"-1", "1"} else (1 if index == 0 else -1),
                     )
                     name = str(character.get("name", f"Character {index+1}"))

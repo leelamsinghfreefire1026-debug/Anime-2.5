@@ -100,3 +100,19 @@ def test_character_render_scale_improves_small_previews_and_respects_full_hd():
     assert character_render_scale(1920, 1080) == 1.0
     assert character_render_scale(960, 540, {"render_scale": 1.2}) == 0.864
     assert character_render_scale(960, 540, {"render_scale": "bad"}) == 0.72
+
+
+def test_ninja_headband_draws_configurable_plate_without_changing_canvas():
+    from PIL import Image, ImageDraw
+    from rendering.render_2d import draw_headband
+
+    image = Image.new("RGB", (160, 120), (20, 20, 20))
+    draw_headband(ImageDraw.Draw(image), 80, 75, 28, (55, 65, 85), "metal_plate")
+    assert image.size == (160, 120)
+    assert len(set(image.getdata())) > 1
+    plain = Image.new("RGB", (160, 120), (20, 20, 20))
+    draw_headband(ImageDraw.Draw(plain), 80, 75, 28, (55, 65, 85), "plain")
+    assert len(set(plain.getdata())) > 1
+    untouched = Image.new("RGB", (160, 120), (20, 20, 20))
+    draw_headband(ImageDraw.Draw(untouched), 80, 75, 28, (55, 65, 85), "unknown")
+    assert len(set(untouched.getdata())) == 1

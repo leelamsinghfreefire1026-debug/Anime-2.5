@@ -1,0 +1,102 @@
+from rendering.render_2d import expression_for, motion_offset, shot_palette
+
+
+def test_2d_renderer_maps_scene_environments_to_distinct_palettes():
+    assert shot_palette("forest") != shot_palette("city")
+    assert shot_palette("desert") != shot_palette("fantasy")
+    assert shot_palette("unknown") == shot_palette("studio")
+
+
+def test_2d_renderer_produces_action_dependent_motion_offsets():
+    assert motion_offset("idle", 0.25) != motion_offset("idle", 0.75)
+    assert motion_offset("walk", 0.25, "energetic") != (0, 0)
+    assert motion_offset("jump", 0.5, "energetic")[1] < 0
+
+
+
+def test_2d_renderer_selects_action_appropriate_expressions():
+    assert expression_for("celebrate") == "happy"
+    assert expression_for("jump") == "surprised"
+    assert expression_for("run") == "determined"
+    assert expression_for("idle") == "neutral"
+    assert expression_for("idle", "angry") == "angry"
+    assert expression_for("idle", "unknown") == "neutral"
+
+
+
+def test_character_manifest_colors_accept_hex_and_rgb_values():
+    from rendering.render_2d import color_value
+
+    assert color_value("#12aBef", (0, 0, 0)) == (18, 171, 239)
+    assert color_value([12, 34, 56], (0, 0, 0)) == (12, 34, 56)
+    assert color_value([256, 0, 0], (1, 2, 3)) == (1, 2, 3)
+    assert color_value("invalid", (1, 2, 3)) == (1, 2, 3)
+
+
+
+def test_walk_and_run_have_distinct_cycle_motion():
+    from rendering.render_2d import motion_offset
+
+    walk_start = motion_offset("walk", 0.25, "moderate")
+    walk_end = motion_offset("walk", 0.75, "moderate")
+    run_start = motion_offset("run", 0.25, "moderate")
+    assert walk_start != walk_end
+    assert run_start != walk_start
+    assert run_start != walk_end
+
+
+
+def test_fight_actions_have_distinct_screen_motion():
+    from rendering.render_2d import motion_offset
+
+    assert motion_offset("dash", 0.25, "energetic") != motion_offset("idle", 0.25, "energetic")
+    assert motion_offset("evade", 0.25, "energetic") != motion_offset("dash", 0.25, "energetic")
+    assert motion_offset("strike", 0.5, "energetic") != (0, 0)
+
+
+def test_cinematic_effects_and_camera_motion_preserve_frame_size():
+    from PIL import Image
+    from rendering.render_2d import apply_camera_motion, draw_cinematic_effects
+
+    frame = Image.new("RGB", (320, 180), (30, 40, 60))
+    effected = draw_cinematic_effects(frame.copy(), {"cinematic_effect": "clash"}, 0.1)
+    moved = apply_camera_motion(effected, {"camera_motion": "shake"}, 0.25)
+    assert effected.size == (320, 180)
+    assert moved.size == (320, 180)
+    assert list(effected.getdata()) != list(frame.getdata())
+
+
+
+def test_directional_fight_poses_point_toward_opponent():
+    from rendering.render_2d import arm_pose, leg_pose
+
+    right_facing_strike = arm_pose("strike", 1, 1, 0.5)
+    left_facing_strike = arm_pose("strike", -1, -1, 0.5)
+    assert right_facing_strike[2] > 0
+    assert left_facing_strike[2] < 0
+    assert arm_pose("evade", 1, 1, 0.5)[3] < 0
+    assert leg_pose("strike", 1, 1, 0.5)[2] > 0
+    assert leg_pose("strike", -1, -1, 0.5)[2] < 0
+
+def test_fighters_can_have_independent_actions_and_positions():
+    from rendering.render_2d import character_action, character_position_x
+
+    shot_action = "clash"
+    assert character_action({"animation_action": "evade"}, shot_action) == "evade"
+    assert character_action({"shot_actions": {"2": "strike"}}, shot_action, 2) == "strike"
+    assert character_action({"shot_actions": {"2": "invalid"}}, shot_action, 2) == shot_action
+    assert character_action({"animation_action": "invalid"}, shot_action) == "clash"
+    assert character_action({}, shot_action) == "clash"
+    assert character_position_x({"position_x": 0.3}, 0, 2) == 0.3
+    assert character_position_x({"position_x": 4}, 0, 2) == 0.92
+    assert character_position_x({"position_x": "bad"}, 0, 2) == 1 / 3
+
+
+
+def test_character_render_scale_improves_small_previews_and_respects_full_hd():
+    from rendering.render_2d import character_render_scale
+
+    assert character_render_scale(960, 540) == 0.72
+    assert character_render_scale(1920, 1080) == 1.0
+    assert character_render_scale(960, 540, {"render_scale": 1.2}) == 0.864
+    assert character_render_scale(960, 540, {"render_scale": "bad"}) == 0.72
