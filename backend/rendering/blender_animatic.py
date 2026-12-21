@@ -114,10 +114,10 @@ def add_character(name, x, body_mat, accent_mat):
     # The plate sits just in front of the head's forward (-Y) surface.
     head_detail("face_plate", 0.25, (x, -0.305, 2.12), (0.96, 0.16, 1.12), accent_mat)
     for side in (-1, 1):
-        head_detail(f"eye_white_{side}", 0.060, (x + side * 0.105, -0.435, 2.17), (1.0, 0.55, 1.0), eye_white)
-        head_detail(f"iris_{side}", 0.040, (x + side * 0.105, -0.475, 2.17), (1.0, 0.55, 1.0), iris_mat)
-        head_detail(f"pupil_{side}", 0.023, (x + side * 0.105, -0.505, 2.17), (1.0, 0.55, 1.0), pupil_mat)
-        bpy.ops.mesh.primitive_cube_add(size=1, location=(x + side * 0.105, -0.455, 2.255))
+        head_detail(f"eye_white_{side}", 0.060, (x + side * 0.105, -0.62, 2.17), (1.0, 0.55, 1.0), eye_white)
+        head_detail(f"iris_{side}", 0.040, (x + side * 0.105, -0.69, 2.17), (1.0, 0.55, 1.0), iris_mat)
+        head_detail(f"pupil_{side}", 0.023, (x + side * 0.105, -0.74, 2.17), (1.0, 0.55, 1.0), pupil_mat)
+        bpy.ops.mesh.primitive_cube_add(size=1, location=(x + side * 0.105, -0.46, 2.34))
         brow = bpy.context.object
         brow.name = f"{name}_face_brow_{side}"
         brow.dimensions = (0.14, 0.035, 0.025)
@@ -125,8 +125,8 @@ def add_character(name, x, body_mat, accent_mat):
         brow.data.materials.append(brow_mat)
         parent_keep_transform(brow, head)
 
-    head_detail("nose", 0.022, (x, -0.455, 2.105), (0.75, 0.55, 1.0), accent_mat)
-    head_detail("mouth", 0.028, (x, -0.452, 2.045), (1.7, 0.35, 0.38), mouth_mat)
+    head_detail("nose", 0.022, (x, -0.62, 2.105), (0.75, 0.55, 1.0), accent_mat)
+    head_detail("mouth", 0.028, (x, -0.62, 2.045), (1.7, 0.35, 0.38), mouth_mat)
 
     # Hair is kept above the eye line; side locks frame rather than cover the face.
     head_detail("hair_cap", 0.34, (x, 0.015, 2.50), (1.02, 0.98, 0.38), hair_mat)

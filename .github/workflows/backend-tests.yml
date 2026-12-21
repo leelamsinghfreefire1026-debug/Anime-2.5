@@ -96,16 +96,16 @@ jobs:
           {
             "project_id": "anime25-3d-smoke",
             "title": "Anime 2.5 3D preview",
-            "fps": 12,
+            "fps": 2,
             "resolution": {"width": 640, "height": 360},
-            "total_frames": 36,
+            "total_frames": 6,
             "characters": [
               {"name": "Original 3D Hero", "role": "lead", "appearance": "original stylized humanoid character", "clothing": "blue outfit"},
               {"name": "Original 3D Companion", "role": "support", "appearance": "original stylized humanoid character", "clothing": "amber outfit"}
             ],
             "shots": [
-              {"shot_number": 1, "scene_number": 1, "start_frame": 0, "end_frame": 17, "camera_preset": "wide_dolly_in", "animation_action": "walk", "motion_intensity": "moderate", "environment_type": "forest"},
-              {"shot_number": 2, "scene_number": 1, "start_frame": 18, "end_frame": 35, "camera_preset": "medium_tracking", "animation_action": "gesture", "motion_intensity": "subtle", "environment_type": "city"}
+              {"shot_number": 1, "scene_number": 1, "start_frame": 0, "end_frame": 2, "camera_preset": "wide_dolly_in", "animation_action": "walk", "motion_intensity": "moderate", "environment_type": "forest"},
+              {"shot_number": 2, "scene_number": 1, "start_frame": 3, "end_frame": 5, "camera_preset": "medium_tracking", "animation_action": "gesture", "motion_intensity": "subtle", "environment_type": "city"}
             ]
           }
           JSON
