@@ -90,3 +90,13 @@ def test_fighters_can_have_independent_actions_and_positions():
     assert character_position_x({"position_x": 0.3}, 0, 2) == 0.3
     assert character_position_x({"position_x": 4}, 0, 2) == 0.92
     assert character_position_x({"position_x": "bad"}, 0, 2) == 1 / 3
+
+
+
+def test_character_render_scale_improves_small_previews_and_respects_full_hd():
+    from rendering.render_2d import character_render_scale
+
+    assert character_render_scale(960, 540) == 0.72
+    assert character_render_scale(1920, 1080) == 1.0
+    assert character_render_scale(960, 540, {"render_scale": 1.2}) == 0.864
+    assert character_render_scale(960, 540, {"render_scale": "bad"}) == 0.72

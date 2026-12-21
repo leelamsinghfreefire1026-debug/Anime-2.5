@@ -364,6 +364,18 @@ def character_position_x(character, index, count):
     return min(0.92, max(0.08, value))
 
 
+def character_render_scale(width, height, character=None):
+    """Keep fighters readable in smaller previews without enlarging full-HD renders."""
+    base = min(width / 1920, height / 1080)
+    preview_floor = min(0.82, height / 750)
+    try:
+        multiplier = float((character or {}).get("render_scale", 1.0))
+    except (TypeError, ValueError):
+        multiplier = 1.0
+    multiplier = min(1.2, max(0.85, multiplier))
+    return max(base, preview_floor) * multiplier
+
+
 def render(manifest_path, output_path):
     manifest = json.loads(Path(manifest_path).read_text(encoding="utf-8"))
     fps = int(manifest.get("fps", 24))
@@ -402,7 +414,7 @@ def render(manifest_path, output_path):
                     color = (65 + (index*31)%100, 105 + (index*23)%100, 175)
                     accent = (225, 190, 145)
                     draw_character(
-                        draw, cx, cy, min(width/1920, height/1080),
+                        draw, cx, cy, character_render_scale(width, height, character),
                         color_value(character.get("outfit_color"), color),
                         accent, character_motion, progress, intensity,
                         expression_for(action, character.get("expression", shot.get("expression"))),
