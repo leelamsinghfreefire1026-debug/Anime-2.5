@@ -6,6 +6,8 @@ on:
     paths:
       - ".github/workflows/2d-30s-fight.yml"
       - "backend/rendering/render_2d.py"
+      - "assets/characters/naruto.png"
+      - "assets/characters/itachi.png"
   workflow_dispatch:
 
 concurrency:
@@ -27,7 +29,9 @@ jobs:
           pip install Pillow
       - name: Create 30-second Naruto vs Itachi fight manifest
         run: |
-          mkdir -p output
+          mkdir -p output/assets/characters
+          cp assets/characters/naruto.png output/assets/characters/naruto.png
+          cp assets/characters/itachi.png output/assets/characters/itachi.png
           cat > output/naruto-itachi-30s.json <<'JSON'
           {
             "project_id": "anime25-naruto-itachi-30s",
@@ -40,6 +44,8 @@ jobs:
               {
                 "name": "Naruto",
                 "render_scale": 1.8,
+                "sprite_sheet": {"path":"assets/characters/naruto.png","frame_width":384,"frame_height":512,"frame_count":8},
+                "sprite_height_ratio": 0.88,
                 "position_x": 0.25,
                 "facing": 1,
                 "hair_style": "spiky",
@@ -56,6 +62,8 @@ jobs:
               {
                 "name": "Itachi",
                 "render_scale": 1.8,
+                "sprite_sheet": {"path":"assets/characters/itachi.png","frame_width":384,"frame_height":512,"frame_count":8},
+                "sprite_height_ratio": 0.88,
                 "position_x": 0.75,
                 "facing": -1,
                 "hair_style": "long",
