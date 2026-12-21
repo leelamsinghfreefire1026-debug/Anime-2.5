@@ -255,6 +255,40 @@ def leg_pose(action, side, facing, progress):
     return None
 
 
+def draw_face_markings(draw, x, y, head, style=None):
+    """Draw optional character-specific cheek markings."""
+    if style != "whisker":
+        return
+    for side in (-1, 1):
+        for row in range(3):
+            yy = y - head * (0.66 - row * 0.22)
+            start_x = x + side * head * 0.48
+            end_x = x + side * head * 0.88
+            draw.line((start_x, yy, end_x, yy - head * 0.07),
+                      fill=(105, 55, 48), width=max(1, int(head * 0.055)))
+
+
+def draw_costume_details(draw, x, y, scale, style=None):
+    """Add a restrained dark cloak and red trim for an Akatsuki-inspired costume."""
+    if style != "akatsuki":
+        return
+    left, right = x - 43 * scale, x + 43 * scale
+    top, bottom = y + 8 * scale, y + 105 * scale
+    draw.rounded_rectangle((left, top, right, bottom), radius=max(2, int(12 * scale)),
+                           fill=(27, 25, 34), outline=(120, 42, 58),
+                           width=max(1, int(3 * scale)))
+    draw.line((x - 18 * scale, top + 3 * scale, x, top + 28 * scale,
+               x + 18 * scale, top + 3 * scale), fill=(165, 48, 66),
+              width=max(2, int(5 * scale)))
+    emblem_y = y + 58 * scale
+    draw.ellipse((x - 12 * scale, emblem_y - 7 * scale,
+                  x + 12 * scale, emblem_y + 7 * scale),
+                 outline=(185, 48, 65), width=max(2, int(3 * scale)))
+    draw.line((x - 8 * scale, emblem_y + 2 * scale,
+               x + 8 * scale, emblem_y - 2 * scale),
+              fill=(185, 48, 65), width=max(2, int(3 * scale)))
+
+
 def draw_headband(draw, x, y, head, color, style="metal_plate"):
     """Draw a compact ninja-style forehead band with a simple engraved plate."""
     if style not in {"metal_plate", "plain"}:
@@ -276,7 +310,8 @@ def draw_headband(draw, x, y, head, color, style="metal_plate"):
 def draw_character(draw, x, y, scale, color, accent, action, progress, intensity, expression,
                    hair_style="short", hair_color=(45, 35, 40), pants_color=(45, 55, 85),
                    outfit_accent=(235, 210, 160), facing=1,
-                   headband_style=None, headband_color=(45, 48, 58)):
+                   headband_style=None, headband_color=(45, 48, 58),
+                   face_markings=None, costume_style=None):
     ox, oy = motion_offset(action, progress, intensity)
     x += int(ox * scale)
     y += int(oy * scale)
@@ -286,10 +321,12 @@ def draw_character(draw, x, y, scale, color, accent, action, progress, intensity
     draw_hair(draw, x, y, head, hair_style, hair_color, scale)
     draw.ellipse((x-head*.82, y-head*1.85, x+head*.82, y-head*.12), fill=(232, 185, 150))
     draw_face(draw, x, y, head, expression)
+    draw_face_markings(draw, x, y, head, face_markings)
     if headband_style:
         draw_headband(draw, x, y, head, headband_color, headband_style)
     draw.rounded_rectangle((x-42*scale, y+8*scale, x+42*scale, y+body),
                            radius=int(15*scale), fill=color)
+    draw_costume_details(draw, x, y, scale, costume_style)
     draw.polygon([(x-19*scale, y+12*scale), (x, y+42*scale),
                   (x+19*scale, y+12*scale)], fill=outfit_accent)
     draw.line((x, y+43*scale, x, y+body-8*scale), fill=outfit_accent,
@@ -446,6 +483,8 @@ def render(manifest_path, output_path):
                         outfit_accent=color_value(character.get("outfit_accent"), (235, 210, 160)),
                         headband_style=character.get("headband_style"),
                         headband_color=color_value(character.get("headband_color"), (45, 48, 58)),
+                        face_markings=character.get("face_markings"),
+                        costume_style=character.get("costume_style"),
                         facing=int(character.get("facing", 1 if index == 0 else -1)) if str(character.get("facing", 1 if index == 0 else -1)) in {"-1", "1"} else (1 if index == 0 else -1),
                     )
                     name = str(character.get("name", f"Character {index+1}"))

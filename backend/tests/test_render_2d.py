@@ -116,3 +116,21 @@ def test_ninja_headband_draws_configurable_plate_without_changing_canvas():
     untouched = Image.new("RGB", (160, 120), (20, 20, 20))
     draw_headband(ImageDraw.Draw(untouched), 80, 75, 28, (55, 65, 85), "unknown")
     assert len(set(untouched.getdata())) == 1
+
+
+
+def test_character_specific_face_markings_and_costume_details_render():
+    from PIL import Image, ImageDraw
+    from rendering.render_2d import draw_face_markings, draw_costume_details
+
+    face = Image.new("RGB", (120, 100), (232, 185, 150))
+    draw_face_markings(ImageDraw.Draw(face), 60, 65, 24, "whisker")
+    assert len(set(face.getdata())) > 1
+
+    cloak = Image.new("RGB", (120, 150), (65, 105, 175))
+    draw_costume_details(ImageDraw.Draw(cloak), 60, 25, 1.0, "akatsuki")
+    assert len(set(cloak.getdata())) > 1
+
+    untouched = Image.new("RGB", (120, 150), (65, 105, 175))
+    draw_costume_details(ImageDraw.Draw(untouched), 60, 25, 1.0, "standard")
+    assert len(set(untouched.getdata())) == 1
