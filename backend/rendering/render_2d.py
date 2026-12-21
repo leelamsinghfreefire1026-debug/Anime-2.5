@@ -32,7 +32,7 @@ def shot_palette(environment):
 
 
 def motion_offset(action, progress, intensity="subtle"):
-    """Return a small deterministic 2D pose offset for a shot."""
+    """Return deterministic screen-space movement for acting and fight shots."""
     amplitude = {"subtle": 5, "moderate": 13, "energetic": 22}.get(intensity, 5)
     wave = math.sin(progress * math.tau)
     if action == "jump":
@@ -40,6 +40,13 @@ def motion_offset(action, progress, intensity="subtle"):
     if action in {"walk", "run"}:
         stride = 1.45 if action == "run" else 1.0
         return math.sin(progress * math.tau * stride) * amplitude, 0
+    if action == "dash":
+        return (progress * 2 - 1) * amplitude * 2.8, -abs(wave) * amplitude * 0.35
+    if action == "evade":
+        return wave * amplitude * 2.2, -abs(wave) * amplitude * 0.8
+    if action in {"strike", "clash"}:
+        burst = math.sin(progress * math.pi)
+        return (1 if action == "strike" else 0) * burst * amplitude * 1.5, -burst * amplitude * 0.25
     if action in {"gesture", "celebrate"}:
         return 0, wave * amplitude
     if action == "look":
@@ -120,6 +127,69 @@ def draw_face(draw, x, y, head, expression):
         draw.line((x-mouth_w*.65, mouth_y, x+mouth_w*.65, mouth_y),
                   fill=(115, 45, 50), width=max(1, int(head*.06)))
 
+
+
+def draw_cinematic_effects(frame, shot, progress):
+    """Composite lightweight 2D anime action effects over a rendered frame."""
+    effect = shot.get("cinematic_effect", "none")
+    if effect not in {"speed_lines", "impact", "chakra", "clash"}:
+        return frame
+    width, height = frame.size
+    overlay = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    fx = ImageDraw.Draw(overlay)
+    if effect in {"speed_lines", "clash"}:
+        line_count = 22 if effect == "clash" else 14
+        for index in range(line_count):
+            y = int(height * (index + 0.5) / line_count)
+            start_x = int((index * 97 + progress * width * 0.7) % width)
+            length = int(width * (0.12 + (index % 4) * 0.035))
+            fx.line((start_x, y, min(width, start_x + length), y - int(height * 0.08)),
+                    fill=(225, 238, 255, 105), width=max(1, width // 420))
+    if effect in {"impact", "clash"}:
+        cx, cy = int(width * 0.5), int(height * 0.47)
+        radius = int(min(width, height) * (0.08 + 0.10 * abs(math.sin(progress * math.pi))))
+        fx.ellipse((cx-radius, cy-radius, cx+radius, cy+radius),
+                   outline=(255, 244, 205, 220), width=max(3, width // 110))
+        for angle in range(0, 360, 45):
+            radians = math.radians(angle)
+            inner, outer = radius * 1.1, radius * 1.8
+            fx.line((cx+math.cos(radians)*inner, cy+math.sin(radians)*inner,
+                     cx+math.cos(radians)*outer, cy+math.sin(radians)*outer),
+                    fill=(255, 220, 145, 205), width=max(2, width // 180))
+    if effect == "chakra":
+        cx, cy = int(width * 0.5), int(height * 0.48)
+        radius = int(min(width, height) * (0.12 + 0.025 * math.sin(progress * math.tau)))
+        fx.ellipse((cx-radius, cy-radius, cx+radius, cy+radius),
+                   outline=(90, 175, 255, 185), width=max(4, width // 100))
+        fx.ellipse((cx-radius*0.72, cy-radius*0.72, cx+radius*0.72, cy+radius*0.72),
+                   outline=(175, 220, 255, 145), width=max(2, width // 180))
+    if effect in {"impact", "clash"} and progress < 0.18:
+        flash = int(115 * (1 - progress / 0.18))
+        fx.rectangle((0, 0, width, height), fill=(255, 255, 255, flash))
+    frame = frame.convert("RGBA")
+    frame.alpha_composite(overlay)
+    return frame.convert("RGB")
+
+
+def apply_camera_motion(frame, shot, progress):
+    """Apply a restrained 2D push-in or impact shake without changing output size."""
+    motion = shot.get("camera_motion", "static")
+    if motion == "static":
+        return frame
+    width, height = frame.size
+    zoom = 1.0 + (0.075 * progress if motion == "push_in" else 0.025)
+    if motion == "shake":
+        zoom = 1.045
+    scaled = frame.resize((int(width * zoom), int(height * zoom)), Image.Resampling.LANCZOS)
+    sw, sh = scaled.size
+    center_x = sw / 2
+    center_y = sh / 2
+    if motion == "shake":
+        center_x += math.sin(progress * math.tau * 5) * width * 0.012
+        center_y += math.cos(progress * math.tau * 4) * height * 0.009
+    left = max(0, min(sw - width, int(center_x - width / 2)))
+    top = max(0, min(sh - height, int(center_y - height / 2)))
+    return scaled.crop((left, top, left + width, top + height))
 
 def color_value(value, fallback):
     """Accept a #RRGGBB string or a three-channel RGB list from a character manifest."""
@@ -280,6 +350,8 @@ def render(manifest_path, output_path):
                     )
                     name = str(character.get("name", f"Character {index+1}"))
                     draw.text((cx-70, int(height*.82)), name[:24], fill=(255,255,255))
+                frame = draw_cinematic_effects(frame, shot, progress)
+                frame = apply_camera_motion(frame, shot, progress)
                 frame.save(Path(temp) / f"frame-{frame_index:06d}.png")
                 frame_index += 1
         command = [ffmpeg, "-y", "-framerate", str(fps), "-i",
