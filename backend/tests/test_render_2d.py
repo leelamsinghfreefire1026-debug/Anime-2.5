@@ -162,3 +162,35 @@ def test_character_render_scale_allows_larger_cinematic_framing():
     scale = character_render_scale(960, 540, {"render_scale": 1.5})
     assert scale > character_render_scale(960, 540, {"render_scale": 1.0})
     assert scale <= 1.6
+
+
+def test_sprite_sheet_draws_selected_transparent_frame(tmp_path):
+    from PIL import Image
+    from rendering.render_2d import draw_sprite_sheet
+
+    sheet = Image.new("RGBA", (20, 10), (0, 0, 0, 0))
+    for x in range(10):
+        for y in range(10):
+            sheet.putpixel((x, y), (255, 0, 0, 255))
+            sheet.putpixel((x + 10, y), (0, 0, 255, 255))
+    sheet_path = tmp_path / "fighter.png"
+    sheet.save(sheet_path)
+    frame = Image.new("RGB", (100, 100), (10, 10, 10))
+    character = {
+        "sprite_sheet": {"path": "fighter.png", "frame_width": 10,
+                         "frame_height": 10, "frame_count": 2},
+        "sprite_height_ratio": 0.5,
+    }
+    assert draw_sprite_sheet(frame, tmp_path, character, 50, 80, 0.75)
+    assert frame.getpixel((50, 75)) == (0, 0, 255)
+    assert frame.getpixel((50, 30)) == (10, 10, 10)
+
+
+def test_sprite_sheet_missing_asset_fails_clearly(tmp_path):
+    import pytest
+    from PIL import Image
+    from rendering.render_2d import draw_sprite_sheet
+
+    with pytest.raises(FileNotFoundError, match="Sprite sheet not found"):
+        draw_sprite_sheet(Image.new("RGB", (100, 100)), tmp_path,
+                          {"sprite_sheet": {"path": "missing.png"}}, 50, 80, 0.5)

@@ -478,6 +478,39 @@ def character_render_scale(width, height, character=None):
     return max(base, preview_floor) * multiplier
 
 
+def draw_sprite_sheet(frame, manifest_dir, character, center_x, bottom_y, progress):
+    """Draw an optional transparent sprite-sheet frame; return False for legacy vector characters."""
+    config = character.get("sprite_sheet")
+    if not isinstance(config, dict) or not config.get("path"):
+        return False
+    asset_path = (Path(manifest_dir) / str(config["path"])).resolve()
+    if not asset_path.is_file():
+        raise FileNotFoundError(f"Sprite sheet not found: {asset_path}")
+    with Image.open(asset_path) as source:
+        sheet = source.convert("RGBA")
+    frame_width = int(config.get("frame_width", sheet.width))
+    frame_height = int(config.get("frame_height", sheet.height))
+    if frame_width <= 0 or frame_height <= 0:
+        raise ValueError("Sprite frame dimensions must be positive")
+    columns = sheet.width // frame_width
+    rows = sheet.height // frame_height
+    if columns < 1 or rows < 1:
+        raise ValueError("Sprite frame dimensions exceed the sprite sheet")
+    available = columns * rows
+    frame_count = min(available, max(1, int(config.get("frame_count", available))))
+    frame_index = min(frame_count - 1, int(progress * frame_count))
+    left = (frame_index % columns) * frame_width
+    top = (frame_index // columns) * frame_height
+    sprite = sheet.crop((left, top, left + frame_width, top + frame_height))
+    target_height = max(1, int(frame.height * float(character.get("sprite_height_ratio", 0.66))))
+    target_width = max(1, int(sprite.width * target_height / sprite.height))
+    sprite = sprite.resize((target_width, target_height), Image.Resampling.LANCZOS)
+    x = int(center_x - target_width / 2)
+    y = int(bottom_y - target_height)
+    frame.paste(sprite, (x, y), sprite)
+    return True
+
+
 def render(manifest_path, output_path):
     manifest = json.loads(Path(manifest_path).read_text(encoding="utf-8"))
     fps = int(manifest.get("fps", 24))
@@ -515,8 +548,13 @@ def render(manifest_path, output_path):
                     character_motion = character_action(character, action, shot.get("shot_number"))
                     color = (65 + (index*31)%100, 105 + (index*23)%100, 175)
                     accent = (225, 190, 145)
-                    draw_character(
-                        draw, cx, cy, character_render_scale(width, height, character),
+                    has_sprite = draw_sprite_sheet(
+                        frame, Path(manifest_path).parent, character, cx,
+                        int(height * 0.82), progress
+                    )
+                    if not has_sprite:
+                        draw_character(
+                            draw, cx, cy, character_render_scale(width, height, character),
                         color_value(character.get("outfit_color"), color),
                         accent, character_motion, progress, intensity,
                         expression_for(action, character.get("expression", shot.get("expression"))),
@@ -530,8 +568,8 @@ def render(manifest_path, output_path):
                         face_markings=character.get("face_markings"),
                         costume_style=character.get("costume_style"),
                         eye_color=character.get("eye_color", (65, 105, 165)),
-                        facing=int(character.get("facing", 1 if index == 0 else -1)) if str(character.get("facing", 1 if index == 0 else -1)) in {"-1", "1"} else (1 if index == 0 else -1),
-                    )
+                            facing=int(character.get("facing", 1 if index == 0 else -1)) if str(character.get("facing", 1 if index == 0 else -1)) in {"-1", "1"} else (1 if index == 0 else -1),
+                        )
                     name = str(character.get("name", f"Character {index+1}"))
                     draw.text((cx-70, int(height*.91)), name[:24], fill=(255,255,255))
                 frame = draw_cinematic_effects(frame, shot, progress)
