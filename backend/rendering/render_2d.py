@@ -3,7 +3,7 @@
 Usage:
   python backend/rendering/render_2d.py manifest.json output.mp4
 
-The renderer uses layered Pillow drawings and FFmpeg. It creates silent MP4 only.
+The renderer uses layered Pillow drawings, optional transparent sprite sheets, and FFmpeg. It creates silent MP4 only.
 """
 import json
 import math
