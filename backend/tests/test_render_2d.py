@@ -153,3 +153,12 @@ def test_ninja_outfit_adds_costume_seams_and_hardware():
     image = Image.new("RGB", (140, 220), (235, 120, 30))
     draw_ninja_outfit(ImageDraw.Draw(image), 70, 10, 1.0)
     assert len(set(image.getdata())) > 3
+
+
+
+def test_character_render_scale_allows_larger_cinematic_framing():
+    from rendering.render_2d import character_render_scale
+
+    scale = character_render_scale(960, 540, {"render_scale": 1.5})
+    assert scale > character_render_scale(960, 540, {"render_scale": 1.0})
+    assert scale <= 1.6

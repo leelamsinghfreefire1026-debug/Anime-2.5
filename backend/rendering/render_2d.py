@@ -474,7 +474,7 @@ def character_render_scale(width, height, character=None):
         multiplier = float((character or {}).get("render_scale", 1.0))
     except (TypeError, ValueError):
         multiplier = 1.0
-    multiplier = min(1.2, max(0.85, multiplier))
+    multiplier = min(1.6, max(0.85, multiplier))
     return max(base, preview_floor) * multiplier
 
 
@@ -511,7 +511,7 @@ def render(manifest_path, output_path):
                 spacing = width / (count_chars + 1)
                 for index, character in enumerate(characters[:4]):
                     cx = int(width * character_position_x(character, index, count_chars))
-                    cy = int(height * .38)
+                    cy = int(height * .29)
                     character_motion = character_action(character, action, shot.get("shot_number"))
                     color = (65 + (index*31)%100, 105 + (index*23)%100, 175)
                     accent = (225, 190, 145)
@@ -533,7 +533,7 @@ def render(manifest_path, output_path):
                         facing=int(character.get("facing", 1 if index == 0 else -1)) if str(character.get("facing", 1 if index == 0 else -1)) in {"-1", "1"} else (1 if index == 0 else -1),
                     )
                     name = str(character.get("name", f"Character {index+1}"))
-                    draw.text((cx-70, int(height*.82)), name[:24], fill=(255,255,255))
+                    draw.text((cx-70, int(height*.91)), name[:24], fill=(255,255,255))
                 frame = draw_cinematic_effects(frame, shot, progress)
                 frame = apply_camera_motion(frame, shot, progress)
                 frame.save(Path(temp) / f"frame-{frame_index:06d}.png")
