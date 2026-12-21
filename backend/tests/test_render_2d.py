@@ -194,3 +194,23 @@ def test_sprite_sheet_missing_asset_fails_clearly(tmp_path):
     with pytest.raises(FileNotFoundError, match="Sprite sheet not found"):
         draw_sprite_sheet(Image.new("RGB", (100, 100)), tmp_path,
                           {"sprite_sheet": {"path": "missing.png"}}, 50, 80, 0.5)
+
+
+def test_sprite_sheet_prefers_action_specific_sheet_and_falls_back(tmp_path):
+    from PIL import Image
+    from rendering.render_2d import draw_sprite_sheet
+
+    Image.new("RGBA", (10, 10), (255, 0, 0, 255)).save(tmp_path / "default.png")
+    Image.new("RGBA", (10, 10), (0, 0, 255, 255)).save(tmp_path / "strike.png")
+    character = {
+        "sprite_sheet": {"path": "default.png"},
+        "sprite_sheets": {"strike": {"path": "strike.png"}},
+        "sprite_height_ratio": 0.5,
+    }
+    frame = Image.new("RGB", (100, 100), (0, 0, 0))
+    assert draw_sprite_sheet(frame, tmp_path, character, 50, 80, 0.5, "strike")
+    assert frame.getpixel((50, 60)) == (0, 0, 255)
+
+    frame = Image.new("RGB", (100, 100), (0, 0, 0))
+    assert draw_sprite_sheet(frame, tmp_path, character, 50, 80, 0.5, "evade")
+    assert frame.getpixel((50, 60)) == (255, 0, 0)

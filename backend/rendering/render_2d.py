@@ -478,9 +478,11 @@ def character_render_scale(width, height, character=None):
     return max(base, preview_floor) * multiplier
 
 
-def draw_sprite_sheet(frame, manifest_dir, character, center_x, bottom_y, progress):
-    """Draw an optional transparent sprite-sheet frame; return False for legacy vector characters."""
-    config = character.get("sprite_sheet")
+def draw_sprite_sheet(frame, manifest_dir, character, center_x, bottom_y, progress, action=None):
+    """Draw a transparent action-specific sprite sheet, falling back to the character default."""
+    config = character.get("sprite_sheets", {}).get(action) if isinstance(character.get("sprite_sheets"), dict) and action else None
+    if not isinstance(config, dict):
+        config = character.get("sprite_sheet")
     if not isinstance(config, dict) or not config.get("path"):
         return False
     asset_path = (Path(manifest_dir) / str(config["path"])).resolve()
@@ -550,7 +552,7 @@ def render(manifest_path, output_path):
                     accent = (225, 190, 145)
                     has_sprite = draw_sprite_sheet(
                         frame, Path(manifest_path).parent, character, cx,
-                        int(height * 0.82), progress
+                        int(height * 0.82), progress, character_motion
                     )
                     if not has_sprite:
                         draw_character(
