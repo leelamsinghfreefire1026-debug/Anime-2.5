@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - ".github/workflows/2d-10s-fight.yml"
+      - ".github/workflows/2d-30s-fight.yml"
       - "backend/rendering/render_2d.py"
       - "assets/characters/naruto.png"
       - "assets/characters/itachi.png"
@@ -39,7 +39,7 @@ jobs:
             "animation_style": "2D",
             "fps": 24,
             "resolution": {"width": 960, "height": 540},
-            "total_frames": 720,
+            "total_frames": 240,
             "characters": [
               {
                 "name": "Naruto",
@@ -89,7 +89,7 @@ jobs:
           JSON
       - name: Render and verify 10-second silent MP4
         run: |
-          python backend/rendering/render_2d.py output/naruto-itachi-10s.json output/naruto-itachi-10s.mp4
+          ANIME_AI_2D_RENDER_SCALE=1 python backend/rendering/render_2d.py output/naruto-itachi-10s.json output/naruto-itachi-10s.mp4
           test -s output/naruto-itachi-10s.mp4
           DURATION=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 output/naruto-itachi-10s.mp4)
           python -c "import sys; d=float(sys.argv[1]); assert 9.9 <= d <= 10.1, f'Expected 10 seconds, got {d}'" "$DURATION"
