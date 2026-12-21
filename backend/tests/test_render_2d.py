@@ -134,3 +134,22 @@ def test_character_specific_face_markings_and_costume_details_render():
     untouched = Image.new("RGB", (120, 150), (65, 105, 175))
     draw_costume_details(ImageDraw.Draw(untouched), 60, 25, 1.0, "standard")
     assert len(set(untouched.getdata())) == 1
+
+
+
+def test_anime_face_uses_configurable_eye_color_and_highlights():
+    from PIL import Image, ImageDraw
+    from rendering.render_2d import draw_face
+
+    image = Image.new("RGB", (120, 100), (232, 185, 150))
+    draw_face(ImageDraw.Draw(image), 60, 65, 24, "determined", (180, 35, 55))
+    assert len(set(image.getdata())) > 5
+
+
+def test_ninja_outfit_adds_costume_seams_and_hardware():
+    from PIL import Image, ImageDraw
+    from rendering.render_2d import draw_ninja_outfit
+
+    image = Image.new("RGB", (140, 220), (235, 120, 30))
+    draw_ninja_outfit(ImageDraw.Draw(image), 70, 10, 1.0)
+    assert len(set(image.getdata())) > 3

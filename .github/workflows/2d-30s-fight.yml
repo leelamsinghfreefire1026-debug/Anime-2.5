@@ -43,6 +43,7 @@ jobs:
                 "facing": 1,
                 "hair_style": "spiky",
                 "hair_color": "#F0A52B",
+                "eye_color": "#3D83D8",
                 "outfit_color": "#E97924",
                 "pants_color": "#27334D",
                 "expression": "determined",
@@ -57,6 +58,7 @@ jobs:
                 "facing": -1,
                 "hair_style": "long",
                 "hair_color": "#211D2B",
+                "eye_color": "#B52E48",
                 "outfit_color": "#211D2B",
                 "pants_color": "#292633",
                 "expression": "confident",
@@ -77,11 +79,11 @@ jobs:
           JSON
       - name: Render and verify 30-second silent MP4
         run: |
-          ANIME_AI_2D_RENDER_SCALE=0.5 python backend/rendering/render_2d.py output/naruto-itachi-30s.json output/naruto-itachi-30s.mp4
+          python backend/rendering/render_2d.py output/naruto-itachi-30s.json output/naruto-itachi-30s.mp4
           test -s output/naruto-itachi-30s.mp4
           DURATION=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 output/naruto-itachi-30s.mp4)
           python -c "import sys; d=float(sys.argv[1]); assert 29.9 <= d <= 30.1, f'Expected 30 seconds, got {d}'" "$DURATION"
-          python -c "import json,subprocess; d=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json','output/naruto-itachi-30s.mp4'])); v=[s for s in d['streams'] if s['codec_type']=='video']; assert v and (v[0]['width'],v[0]['height'])==(480,270), 'Expected 480x270 preview'; assert not any(s['codec_type']=='audio' for s in d['streams']), 'Expected silent video'"
+          python -c "import json,subprocess; d=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json','output/naruto-itachi-30s.mp4'])); v=[s for s in d['streams'] if s['codec_type']=='video']; assert v and (v[0]['width'],v[0]['height'])==(960,540), 'Expected 960x540 preview'; assert not any(s['codec_type']=='audio' for s in d['streams']), 'Expected silent video'"
       - uses: actions/upload-artifact@v4
         with:
           name: anime25-naruto-itachi-30-second-preview

@@ -99,7 +99,7 @@ def expression_for(action, requested=None):
     }.get(action, "neutral")
 
 
-def draw_face(draw, x, y, head, expression):
+def draw_face(draw, x, y, head, expression, eye_color=(65, 105, 165)):
     """Draw simple anime-inspired eyes, brows and a readable mouth."""
     eye_y = y - head * 1.02
     eye_gap = head * 0.34
@@ -108,7 +108,13 @@ def draw_face(draw, x, y, head, expression):
     brow_y = eye_y - head * 0.20
     for side in (-1, 1):
         ex = x + side * eye_gap
-        draw.ellipse((ex-eye_w, eye_y-eye_h, ex+eye_w, eye_y+eye_h), fill=(35, 30, 35))
+        draw.ellipse((ex-eye_w, eye_y-eye_h, ex+eye_w, eye_y+eye_h), fill=(245, 240, 225))
+        iris_r = max(1, int(head * 0.075))
+        draw.ellipse((ex-iris_r, eye_y-iris_r, ex+iris_r, eye_y+iris_r), fill=eye_color)
+        pupil_r = max(1, int(head * 0.035))
+        draw.ellipse((ex-pupil_r, eye_y-pupil_r, ex+pupil_r, eye_y+pupil_r), fill=(22, 24, 32))
+        glint = max(1, int(head * 0.025))
+        draw.ellipse((ex-glint, eye_y-eye_h*.48-glint, ex+glint, eye_y-eye_h*.48+glint), fill=(255, 255, 255))
         brow_drop = head * (0.04 if expression == "angry" else 0)
         draw.line((ex-eye_w*1.5, brow_y+brow_drop, ex+eye_w*1.5, brow_y-brow_drop),
                   fill=(55, 35, 35), width=max(1, int(head*0.07)))
@@ -216,10 +222,18 @@ def draw_hair(draw, x, y, head, style, color, scale):
         draw.polygon([(right-head*.08, y-head*1.35), (right+head*.12, y+head*.72),
                       (right-head*.38, y+head*.55), (right-head*.48, y-head*.9)], fill=color)
     elif style == "spiky":
-        for side in (-1, 0, 1):
-            px = x + side*head*.55
-            draw.polygon([(px-head*.30, top+head*.65), (px, top-head*.28),
-                          (px+head*.28, top+head*.78)], fill=color)
+        locks = [(-0.88, -0.02, -0.18), (-0.62, -0.34, -0.05),
+                 (-0.34, -0.18, 0.08), (-0.04, -0.48, 0.16),
+                 (0.28, -0.28, 0.12), (0.58, -0.40, 0.02),
+                 (0.82, -0.06, 0.18)]
+        for center, tip_y, lean in locks:
+            px = x + center * head
+            draw.polygon([(px-head*.30, top+head*.72),
+                          (px+lean*head, top+tip_y*head),
+                          (px+head*.30, top+head*.78)], fill=color)
+        draw.arc((left-head*.05, top+head*.45, right+head*.05, y-head*.08),
+                 8, 172, fill=tuple(max(0, channel-28) for channel in color),
+                 width=max(1, int(head*.09)))
     elif style == "ponytail":
         draw.ellipse((right-head*.12, y-head*.65, right+head*.72, y+head*.82), fill=color)
         draw.ellipse((x-head*.48, top+head*.55, x+head*.48, y-head*.72), fill=color)
@@ -268,25 +282,54 @@ def draw_face_markings(draw, x, y, head, style=None):
                       fill=(105, 55, 48), width=max(1, int(head * 0.055)))
 
 
+def draw_ninja_outfit(draw, x, y, scale, style="orange"):
+    """Add layered seams, folds and small costume hardware to a ninja outfit."""
+    dark = (115, 48, 28) if style == "orange" else (30, 30, 42)
+    light = (255, 178, 88) if style == "orange" else (112, 105, 125)
+    draw.polygon([(x-39*scale, y+18*scale), (x-18*scale, y+24*scale),
+                  (x-24*scale, y+94*scale), (x-40*scale, y+83*scale)], fill=dark)
+    draw.line((x+24*scale, y+27*scale, x+34*scale, y+82*scale),
+              fill=light, width=max(1, int(3*scale)))
+    draw.line((x-14*scale, y+48*scale, x+12*scale, y+48*scale),
+              fill=light, width=max(1, int(2*scale)))
+    belt_y = y+100*scale
+    draw.rectangle((x-34*scale, belt_y, x+34*scale, belt_y+9*scale), fill=(38, 39, 48))
+    draw.rounded_rectangle((x-5*scale, belt_y-1*scale, x+5*scale, belt_y+10*scale),
+                           radius=max(1, int(2*scale)), fill=(190, 165, 105))
+    draw.rounded_rectangle((x+23*scale, belt_y+5*scale, x+38*scale, belt_y+23*scale),
+                           radius=max(1, int(3*scale)), fill=(74, 58, 48))
+    for side in (-1, 1):
+        lx=x+side*18*scale
+        draw.line((lx-8*scale, y+151*scale, lx+8*scale, y+151*scale),
+                  fill=(185, 185, 190), width=max(1, int(3*scale)))
+        draw.line((lx-8*scale, y+166*scale, lx+8*scale, y+166*scale),
+                  fill=(185, 185, 190), width=max(1, int(3*scale)))
+
+
 def draw_costume_details(draw, x, y, scale, style=None):
-    """Add a restrained dark cloak and red trim for an Akatsuki-inspired costume."""
+    """Draw a layered dark cloak with a high collar and cloud-like red emblems."""
     if style != "akatsuki":
         return
-    left, right = x - 43 * scale, x + 43 * scale
-    top, bottom = y + 8 * scale, y + 105 * scale
-    draw.rounded_rectangle((left, top, right, bottom), radius=max(2, int(12 * scale)),
-                           fill=(27, 25, 34), outline=(120, 42, 58),
-                           width=max(1, int(3 * scale)))
-    draw.line((x - 18 * scale, top + 3 * scale, x, top + 28 * scale,
-               x + 18 * scale, top + 3 * scale), fill=(165, 48, 66),
-              width=max(2, int(5 * scale)))
-    emblem_y = y + 58 * scale
-    draw.ellipse((x - 12 * scale, emblem_y - 7 * scale,
-                  x + 12 * scale, emblem_y + 7 * scale),
-                 outline=(185, 48, 65), width=max(2, int(3 * scale)))
-    draw.line((x - 8 * scale, emblem_y + 2 * scale,
-               x + 8 * scale, emblem_y - 2 * scale),
-              fill=(185, 48, 65), width=max(2, int(3 * scale)))
+    left, right = x - 47 * scale, x + 47 * scale
+    top, bottom = y + 5 * scale, y + 108 * scale
+    draw.polygon([(left, top+8*scale), (x-18*scale, top+22*scale),
+                  (x, top+14*scale), (x+18*scale, top+22*scale),
+                  (right, top+8*scale), (right+8*scale, bottom),
+                  (left-8*scale, bottom)], fill=(23, 22, 31), outline=(125, 38, 58))
+    draw.line((left+5*scale, top+12*scale, left+2*scale, bottom-5*scale),
+              fill=(155, 42, 62), width=max(2, int(3*scale)))
+    draw.line((right-5*scale, top+12*scale, right-2*scale, bottom-5*scale),
+              fill=(155, 42, 62), width=max(2, int(3*scale)))
+    draw.line((x, top+19*scale, x, bottom-3*scale),
+              fill=(85, 78, 91), width=max(1, int(2*scale)))
+    draw.polygon([(x-20*scale, top), (x-8*scale, top+27*scale),
+                  (x, top+18*scale), (x+8*scale, top+27*scale),
+                  (x+20*scale, top)], fill=(42, 39, 51), outline=(155, 42, 62))
+    emblem_y = y + 65 * scale
+    draw.arc((x-16*scale, emblem_y-9*scale, x+13*scale, emblem_y+11*scale),
+             185, 355, fill=(205, 55, 76), width=max(3, int(4*scale)))
+    draw.ellipse((x-3*scale, emblem_y-5*scale, x+7*scale, emblem_y+5*scale),
+                 outline=(205, 55, 76), width=max(2, int(3*scale)))
 
 
 def draw_headband(draw, x, y, head, color, style="metal_plate"):
@@ -311,7 +354,7 @@ def draw_character(draw, x, y, scale, color, accent, action, progress, intensity
                    hair_style="short", hair_color=(45, 35, 40), pants_color=(45, 55, 85),
                    outfit_accent=(235, 210, 160), facing=1,
                    headband_style=None, headband_color=(45, 48, 58),
-                   face_markings=None, costume_style=None):
+                   face_markings=None, costume_style=None, eye_color=(65, 105, 165)):
     ox, oy = motion_offset(action, progress, intensity)
     x += int(ox * scale)
     y += int(oy * scale)
@@ -320,13 +363,14 @@ def draw_character(draw, x, y, scale, color, accent, action, progress, intensity
     # Hair, face, jacket and trousers are separate cutout layers.
     draw_hair(draw, x, y, head, hair_style, hair_color, scale)
     draw.ellipse((x-head*.82, y-head*1.85, x+head*.82, y-head*.12), fill=(232, 185, 150))
-    draw_face(draw, x, y, head, expression)
+    draw_face(draw, x, y, head, expression, color_value(eye_color, (65, 105, 165)))
     draw_face_markings(draw, x, y, head, face_markings)
     if headband_style:
         draw_headband(draw, x, y, head, headband_color, headband_style)
     draw.rounded_rectangle((x-42*scale, y+8*scale, x+42*scale, y+body),
                            radius=int(15*scale), fill=color)
     draw_costume_details(draw, x, y, scale, costume_style)
+    draw_ninja_outfit(draw, x, y, scale, "dark" if costume_style == "akatsuki" else "orange")
     draw.polygon([(x-19*scale, y+12*scale), (x, y+42*scale),
                   (x+19*scale, y+12*scale)], fill=outfit_accent)
     draw.line((x, y+43*scale, x, y+body-8*scale), fill=outfit_accent,
@@ -485,6 +529,7 @@ def render(manifest_path, output_path):
                         headband_color=color_value(character.get("headband_color"), (45, 48, 58)),
                         face_markings=character.get("face_markings"),
                         costume_style=character.get("costume_style"),
+                        eye_color=character.get("eye_color", (65, 105, 165)),
                         facing=int(character.get("facing", 1 if index == 0 else -1)) if str(character.get("facing", 1 if index == 0 else -1)) in {"-1", "1"} else (1 if index == 0 else -1),
                     )
                     name = str(character.get("name", f"Character {index+1}"))
