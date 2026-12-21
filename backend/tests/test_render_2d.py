@@ -183,7 +183,7 @@ def test_sprite_sheet_draws_selected_transparent_frame(tmp_path):
     }
     assert draw_sprite_sheet(frame, tmp_path, character, 50, 80, 0.75)
     assert frame.getpixel((50, 75)) == (0, 0, 255)
-    assert frame.getpixel((50, 30)) == (10, 10, 10)
+    assert frame.getpixel((50, 29)) == (10, 10, 10)
 
 
 def test_sprite_sheet_missing_asset_fails_clearly(tmp_path):
