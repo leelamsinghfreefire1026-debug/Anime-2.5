@@ -114,6 +114,7 @@ jobs:
           ANIME_AI_RENDER_SCALE=100 blender --background --python backend/rendering/blender_animatic.py -- output/3d-3s-manifest.json output/anime25-3d-3s.mp4
           test -s output/anime25-3d-3s.mp4
           blender --background --python backend/rendering/verify_animatic_scene.py -- output/anime25-3d-3s.blend
+          blender --background --python backend/rendering/verify_face_visibility.py -- output/anime25-3d-3s.blend
           DURATION=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 output/anime25-3d-3s.mp4)
           python -c "import sys; d=float(sys.argv[1]); assert 2.9 <= d <= 3.1, f'Expected 3 seconds, got {d}'" "$DURATION"
           python -c "import json,subprocess; d=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json','output/anime25-3d-3s.mp4'])); v=[s for s in d['streams'] if s['codec_type']=='video']; assert v and (v[0]['width'],v[0]['height'])==(640,360), 'Expected 640x360 video'; assert not any(s['codec_type']=='audio' for s in d['streams']), 'Expected silent video'"

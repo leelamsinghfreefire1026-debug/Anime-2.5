@@ -151,3 +151,16 @@ def test_proxy_character_has_parented_anime_face_hair_and_costume_details():
     assert "parent_keep_transform(detail, head)" in source
     assert "costume_belt" in source
     assert "costume_shoe_" in source
+
+
+
+def test_face_visibility_audit_script_parses_and_checks_camera_occlusion():
+    script = Path(__file__).resolve().parents[1] / "rendering" / "verify_face_visibility.py"
+    source = script.read_text(encoding="utf-8")
+    ast.parse(source)
+    assert "world_to_camera_view" in source
+    assert "scene.ray_cast(" in source
+    assert "_face_eye_white_" in source
+    assert "_face_mouth" in source
+    assert "FACE_AUDIT_FAIL" in source
+    assert "FACE_AUDIT_OK" in source
