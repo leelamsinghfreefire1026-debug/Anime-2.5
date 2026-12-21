@@ -474,7 +474,7 @@ def character_render_scale(width, height, character=None):
         multiplier = float((character or {}).get("render_scale", 1.0))
     except (TypeError, ValueError):
         multiplier = 1.0
-    multiplier = min(1.6, max(0.85, multiplier))
+    multiplier = min(2.0, max(0.85, multiplier))
     return max(base, preview_floor) * multiplier
 
 

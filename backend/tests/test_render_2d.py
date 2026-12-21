@@ -161,7 +161,7 @@ def test_character_render_scale_allows_larger_cinematic_framing():
 
     scale = character_render_scale(960, 540, {"render_scale": 1.5})
     assert scale > character_render_scale(960, 540, {"render_scale": 1.0})
-    assert scale <= 1.6
+    assert scale <= 2.0
 
 
 def test_sprite_sheet_draws_selected_transparent_frame(tmp_path):

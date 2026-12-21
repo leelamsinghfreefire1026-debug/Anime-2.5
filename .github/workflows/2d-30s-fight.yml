@@ -39,7 +39,7 @@ jobs:
             "characters": [
               {
                 "name": "Naruto",
-                "render_scale": 1.5,
+                "render_scale": 1.8,
                 "position_x": 0.25,
                 "facing": 1,
                 "hair_style": "spiky",
@@ -55,7 +55,7 @@ jobs:
               },
               {
                 "name": "Itachi",
-                "render_scale": 1.5,
+                "render_scale": 1.8,
                 "position_x": 0.75,
                 "facing": -1,
                 "hair_style": "long",
