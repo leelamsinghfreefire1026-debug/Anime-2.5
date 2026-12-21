@@ -1,4 +1,4 @@
-name: Anime 2D and 3D checks
+name: Anime 2D checks
 
 on:
   push:
@@ -60,9 +60,9 @@ jobs:
             "total_frames": 72,
             "characters": [{"name": "Original Hero"}, {"name": "Original Rival"}],
             "shots": [
-              {"shot_number": 1, "start_frame": 0, "end_frame": 23, "duration_frames": 24, "animation_action": "walk", "motion_intensity": "moderate", "environment_type": "city"},
-              {"shot_number": 2, "start_frame": 24, "end_frame": 47, "duration_frames": 24, "animation_action": "jump", "motion_intensity": "energetic", "environment_type": "forest"},
-              {"shot_number": 3, "start_frame": 48, "end_frame": 71, "duration_frames": 24, "animation_action": "gesture", "motion_intensity": "moderate", "environment_type": "fantasy"}
+              {"shot_number": 1, "start_frame": 0, "end_frame": 23, "duration_frames": 24, "animation_action": "dash", "motion_intensity": "energetic", "environment_type": "forest", "cinematic_effect": "speed_lines", "camera_motion": "push_in"},
+              {"shot_number": 2, "start_frame": 24, "end_frame": 47, "duration_frames": 24, "animation_action": "evade", "motion_intensity": "energetic", "environment_type": "forest", "cinematic_effect": "chakra", "camera_motion": "shake"},
+              {"shot_number": 3, "start_frame": 48, "end_frame": 71, "duration_frames": 24, "animation_action": "clash", "motion_intensity": "energetic", "environment_type": "fantasy", "cinematic_effect": "impact", "camera_motion": "shake"}
             ]
           }
           JSON
@@ -80,7 +80,9 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  # Paused while the project focuses exclusively on 2D anime animation.
   render-3d-smoke:
+    if: ${{ false }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
