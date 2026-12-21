@@ -43,3 +43,24 @@ def test_walk_and_run_have_distinct_cycle_motion():
     assert walk_start != walk_end
     assert run_start != walk_start
     assert run_start != walk_end
+
+
+
+def test_fight_actions_have_distinct_screen_motion():
+    from rendering.render_2d import motion_offset
+
+    assert motion_offset("dash", 0.25, "energetic") != motion_offset("idle", 0.25, "energetic")
+    assert motion_offset("evade", 0.25, "energetic") != motion_offset("dash", 0.25, "energetic")
+    assert motion_offset("strike", 0.5, "energetic") != (0, 0)
+
+
+def test_cinematic_effects_and_camera_motion_preserve_frame_size():
+    from PIL import Image
+    from rendering.render_2d import apply_camera_motion, draw_cinematic_effects
+
+    frame = Image.new("RGB", (320, 180), (30, 40, 60))
+    effected = draw_cinematic_effects(frame.copy(), {"cinematic_effect": "clash"}, 0.1)
+    moved = apply_camera_motion(effected, {"camera_motion": "shake"}, 0.25)
+    assert effected.size == (320, 180)
+    assert moved.size == (320, 180)
+    assert list(effected.getdata()) != list(frame.getdata())
