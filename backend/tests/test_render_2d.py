@@ -64,3 +64,16 @@ def test_cinematic_effects_and_camera_motion_preserve_frame_size():
     assert effected.size == (320, 180)
     assert moved.size == (320, 180)
     assert list(effected.getdata()) != list(frame.getdata())
+
+
+
+def test_directional_fight_poses_point_toward_opponent():
+    from rendering.render_2d import arm_pose, leg_pose
+
+    right_facing_strike = arm_pose("strike", 1, 1, 0.5)
+    left_facing_strike = arm_pose("strike", -1, -1, 0.5)
+    assert right_facing_strike[2] > 0
+    assert left_facing_strike[2] < 0
+    assert arm_pose("evade", 1, 1, 0.5)[3] < 0
+    assert leg_pose("strike", 1, 1, 0.5)[2] > 0
+    assert leg_pose("strike", -1, -1, 0.5)[2] < 0
