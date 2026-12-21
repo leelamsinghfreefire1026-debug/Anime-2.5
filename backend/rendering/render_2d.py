@@ -345,11 +345,12 @@ def draw_character(draw, x, y, scale, color, accent, action, progress, intensity
                   fill=(30,30,40), width=max(5, int(18*scale)))
 
 
-def character_action(character, shot_action):
-    """Allow each fighter to override the shot's default action."""
+def character_action(character, shot_action, shot_number=None):
+    """Resolve a fighter's per-shot action, then its default, then the shot action."""
     allowed = {"idle", "walk", "run", "jump", "gesture", "celebrate",
                "look", "dash", "evade", "strike", "clash"}
-    action = character.get("animation_action", shot_action)
+    shot_actions = character.get("shot_actions", {})
+    action = shot_actions.get(str(shot_number), character.get("animation_action", shot_action))
     return action if action in allowed else shot_action
 
 
@@ -397,7 +398,7 @@ def render(manifest_path, output_path):
                 for index, character in enumerate(characters[:4]):
                     cx = int(width * character_position_x(character, index, count_chars))
                     cy = int(height * .38)
-                    character_motion = character_action(character, action)
+                    character_motion = character_action(character, action, shot.get("shot_number"))
                     color = (65 + (index*31)%100, 105 + (index*23)%100, 175)
                     accent = (225, 190, 145)
                     draw_character(

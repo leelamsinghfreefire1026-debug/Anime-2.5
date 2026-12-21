@@ -83,6 +83,8 @@ def test_fighters_can_have_independent_actions_and_positions():
 
     shot_action = "clash"
     assert character_action({"animation_action": "evade"}, shot_action) == "evade"
+    assert character_action({"shot_actions": {"2": "strike"}}, shot_action, 2) == "strike"
+    assert character_action({"shot_actions": {"2": "invalid"}}, shot_action, 2) == shot_action
     assert character_action({"animation_action": "invalid"}, shot_action) == "clash"
     assert character_action({}, shot_action) == "clash"
     assert character_position_x({"position_x": 0.3}, 0, 2) == 0.3

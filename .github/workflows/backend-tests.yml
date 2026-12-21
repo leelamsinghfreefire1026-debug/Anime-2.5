@@ -47,36 +47,41 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg
           pip install -r backend/requirements.txt
-      - name: Create 3-second 2D manifest
+      - name: Create 5-second 2D fight prototype manifest
         run: |
           mkdir -p output
-          cat > output/2d-3s-manifest.json <<'JSON'
+          cat > output/2d-fight-5s-manifest.json <<'JSON'
           {
-            "project_id": "anime25-2d-3s-smoke",
-            "title": "Anime 2.5 2D three-second preview",
+            "project_id": "anime25-2d-fight-5s",
+            "title": "Anime 2.5 five-second 2D fight prototype",
             "animation_style": "2D",
             "fps": 24,
             "resolution": {"width": 960, "height": 540},
-            "total_frames": 72,
-            "characters": [{"name": "Original Hero"}, {"name": "Original Rival"}],
+            "total_frames": 120,
+            "characters": [
+              {"name": "Hero", "position_x": 0.28, "facing": 1, "hair_style": "spiky", "hair_color": "#F0A52B", "outfit_color": "#315FA8", "pants_color": "#27334D", "expression": "determined", "shot_actions": {"1":"idle","2":"dash","3":"strike","4":"evade","5":"clash"}},
+              {"name": "Rival", "position_x": 0.72, "facing": -1, "hair_style": "spiky", "hair_color": "#24232D", "outfit_color": "#7D344A", "pants_color": "#343044", "expression": "confident", "shot_actions": {"1":"idle","2":"evade","3":"evade","4":"strike","5":"clash"}}
+            ],
             "shots": [
-              {"shot_number": 1, "start_frame": 0, "end_frame": 23, "duration_frames": 24, "animation_action": "dash", "motion_intensity": "energetic", "environment_type": "forest", "cinematic_effect": "speed_lines", "camera_motion": "push_in"},
-              {"shot_number": 2, "start_frame": 24, "end_frame": 47, "duration_frames": 24, "animation_action": "evade", "motion_intensity": "energetic", "environment_type": "forest", "cinematic_effect": "chakra", "camera_motion": "shake"},
-              {"shot_number": 3, "start_frame": 48, "end_frame": 71, "duration_frames": 24, "animation_action": "clash", "motion_intensity": "energetic", "environment_type": "fantasy", "cinematic_effect": "impact", "camera_motion": "shake"}
+              {"shot_number": 1, "duration_frames": 24, "animation_action": "idle", "motion_intensity": "subtle", "environment_type": "forest", "cinematic_effect": "none", "camera_motion": "push_in"},
+              {"shot_number": 2, "duration_frames": 24, "animation_action": "dash", "motion_intensity": "energetic", "environment_type": "forest", "cinematic_effect": "speed_lines", "camera_motion": "push_in"},
+              {"shot_number": 3, "duration_frames": 24, "animation_action": "strike", "motion_intensity": "energetic", "environment_type": "forest", "cinematic_effect": "chakra", "camera_motion": "shake"},
+              {"shot_number": 4, "duration_frames": 24, "animation_action": "strike", "motion_intensity": "energetic", "environment_type": "fantasy", "cinematic_effect": "impact", "camera_motion": "shake"},
+              {"shot_number": 5, "duration_frames": 24, "animation_action": "clash", "motion_intensity": "energetic", "environment_type": "fantasy", "cinematic_effect": "clash", "camera_motion": "shake"}
             ]
           }
           JSON
-      - name: Render and verify silent 3-second 2D MP4
+      - name: Render and verify 5-second 2D fight prototype
         run: |
-          ANIME_AI_2D_RENDER_SCALE=1 python backend/rendering/render_2d.py output/2d-3s-manifest.json output/anime25-2d-3s.mp4
-          test -s output/anime25-2d-3s.mp4
-          DURATION=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 output/anime25-2d-3s.mp4)
-          python -c "import sys; d=float(sys.argv[1]); assert 2.9 <= d <= 3.1, f'Expected 3 seconds, got {d}'" "$DURATION"
-          python -c "import json,subprocess; d=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json','output/anime25-2d-3s.mp4'])); assert any(s['codec_type']=='video' for s in d['streams']); assert not any(s['codec_type']=='audio' for s in d['streams'])"
+          ANIME_AI_2D_RENDER_SCALE=1 python backend/rendering/render_2d.py output/2d-fight-5s-manifest.json output/anime25-2d-fight-5s.mp4
+          test -s output/anime25-2d-fight-5s.mp4
+          DURATION=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 output/anime25-2d-fight-5s.mp4)
+          python -c "import sys; d=float(sys.argv[1]); assert 4.9 <= d <= 5.1, f'Expected 5 seconds, got {d}'" "$DURATION"
+          python -c "import json,subprocess; d=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json','output/anime25-2d-fight-5s.mp4'])); assert any(s['codec_type']=='video' for s in d['streams']); assert not any(s['codec_type']=='audio' for s in d['streams'])"
       - uses: actions/upload-artifact@v4
         with:
-          name: anime25-2d-3-second-preview
-          path: output/anime25-2d-3s.mp4
+          name: anime25-2d-5-second-fight-prototype
+          path: output/anime25-2d-fight-5s.mp4
           if-no-files-found: error
           retention-days: 7
 
