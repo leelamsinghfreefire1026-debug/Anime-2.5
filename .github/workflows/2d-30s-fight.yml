@@ -1,21 +1,21 @@
-name: Anime 2D 30-second Naruto vs Itachi preview
+name: Anime 2D 10-second Naruto vs Itachi preview
 
 on:
   push:
     branches: [main]
     paths:
-      - ".github/workflows/2d-30s-fight.yml"
+      - ".github/workflows/2d-10s-fight.yml"
       - "backend/rendering/render_2d.py"
       - "assets/characters/naruto.png"
       - "assets/characters/itachi.png"
   workflow_dispatch:
 
 concurrency:
-  group: anime25-2d-30s-${{ github.ref }}
+  group: anime25-2d-10s-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  render-2d-30s:
+  render-2d-10s:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -27,15 +27,15 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg
           pip install Pillow
-      - name: Create 30-second Naruto vs Itachi fight manifest
+      - name: Create 10-second Naruto vs Itachi fight manifest
         run: |
           mkdir -p output/assets/characters
           cp assets/characters/naruto.png output/assets/characters/naruto.png
           cp assets/characters/itachi.png output/assets/characters/itachi.png
-          cat > output/naruto-itachi-30s.json <<'JSON'
+          cat > output/naruto-itachi-10s.json <<'JSON'
           {
-            "project_id": "anime25-naruto-itachi-30s",
-            "title": "Naruto vs Itachi - 30 second 2D cinematic preview",
+            "project_id": "anime25-naruto-itachi-10s",
+            "title": "Naruto vs Itachi - 10 second 2D cinematic preview",
             "animation_style": "2D",
             "fps": 24,
             "resolution": {"width": 960, "height": 540},
@@ -79,24 +79,24 @@ jobs:
               }
             ],
             "shots": [
-              {"shot_number":1,"duration_frames":144,"animation_action":"look","motion_intensity":"moderate","environment_type":"forest","cinematic_effect":"none","camera_motion":"push_in"},
-              {"shot_number":2,"duration_frames":144,"animation_action":"dash","motion_intensity":"energetic","environment_type":"forest","cinematic_effect":"speed_lines","camera_motion":"push_in"},
-              {"shot_number":3,"duration_frames":144,"animation_action":"strike","motion_intensity":"energetic","environment_type":"city","cinematic_effect":"impact","camera_motion":"shake"},
-              {"shot_number":4,"duration_frames":144,"animation_action":"evade","motion_intensity":"energetic","environment_type":"fantasy","cinematic_effect":"clash","camera_motion":"shake"},
-              {"shot_number":5,"duration_frames":144,"animation_action":"clash","motion_intensity":"energetic","environment_type":"fantasy","cinematic_effect":"chakra","camera_motion":"push_in"}
+              {"shot_number":1,"duration_frames":48,"animation_action":"look","motion_intensity":"moderate","environment_type":"forest","cinematic_effect":"none","camera_motion":"push_in"},
+              {"shot_number":2,"duration_frames":48,"animation_action":"dash","motion_intensity":"energetic","environment_type":"forest","cinematic_effect":"speed_lines","camera_motion":"push_in"},
+              {"shot_number":3,"duration_frames":48,"animation_action":"strike","motion_intensity":"energetic","environment_type":"city","cinematic_effect":"impact","camera_motion":"shake"},
+              {"shot_number":4,"duration_frames":48,"animation_action":"evade","motion_intensity":"energetic","environment_type":"fantasy","cinematic_effect":"clash","camera_motion":"shake"},
+              {"shot_number":5,"duration_frames":48,"animation_action":"clash","motion_intensity":"energetic","environment_type":"fantasy","cinematic_effect":"chakra","camera_motion":"push_in"}
             ]
           }
           JSON
-      - name: Render and verify 30-second silent MP4
+      - name: Render and verify 10-second silent MP4
         run: |
-          python backend/rendering/render_2d.py output/naruto-itachi-30s.json output/naruto-itachi-30s.mp4
-          test -s output/naruto-itachi-30s.mp4
-          DURATION=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 output/naruto-itachi-30s.mp4)
-          python -c "import sys; d=float(sys.argv[1]); assert 29.9 <= d <= 30.1, f'Expected 30 seconds, got {d}'" "$DURATION"
-          python -c "import json,subprocess; d=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json','output/naruto-itachi-30s.mp4'])); v=[s for s in d['streams'] if s['codec_type']=='video']; assert v and (v[0]['width'],v[0]['height'])==(960,540), 'Expected 960x540 preview'; assert not any(s['codec_type']=='audio' for s in d['streams']), 'Expected silent video'"
+          python backend/rendering/render_2d.py output/naruto-itachi-10s.json output/naruto-itachi-10s.mp4
+          test -s output/naruto-itachi-10s.mp4
+          DURATION=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 output/naruto-itachi-10s.mp4)
+          python -c "import sys; d=float(sys.argv[1]); assert 9.9 <= d <= 10.1, f'Expected 10 seconds, got {d}'" "$DURATION"
+          python -c "import json,subprocess; d=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json','output/naruto-itachi-10s.mp4'])); v=[s for s in d['streams'] if s['codec_type']=='video']; assert v and (v[0]['width'],v[0]['height'])==(960,540), 'Expected 960x540 preview'; assert not any(s['codec_type']=='audio' for s in d['streams']), 'Expected silent video'"
       - uses: actions/upload-artifact@v4
         with:
-          name: anime25-naruto-itachi-30-second-preview
-          path: output/naruto-itachi-30s.mp4
+          name: anime25-naruto-itachi-10-second-preview
+          path: output/naruto-itachi-10s.mp4
           if-no-files-found: error
           retention-days: 7
