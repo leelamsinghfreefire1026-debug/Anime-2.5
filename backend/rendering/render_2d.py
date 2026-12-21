@@ -225,9 +225,39 @@ def draw_hair(draw, x, y, head, style, color, scale):
         draw.ellipse((x-head*.48, top+head*.55, x+head*.48, y-head*.72), fill=color)
 
 
+def arm_pose(action, side, facing, progress):
+    """Return elbow and hand offsets for directional anime fight poses."""
+    if action in {"strike", "clash"}:
+        if side == facing:
+            return facing*34, -12, facing*82, -5
+        return -facing*8, 38, -facing*30, 62
+    if action == "evade":
+        if side == facing:
+            return facing*8, -32, facing*30, -62
+        return facing*22, 20, facing*45, 55
+    if action == "dash":
+        return -facing*(20 + 5*math.sin(progress*math.tau)), 18, -facing*48, 4
+    return None
+
+
+def leg_pose(action, side, facing, progress):
+    """Return knee and foot offsets for directional fight stances."""
+    if action in {"strike", "clash"}:
+        if side == facing:
+            return facing*35, 38, facing*55, 80
+        return -facing*22, 35, -facing*48, 75
+    if action == "evade":
+        return side*25, 18, side*36, 42
+    if action == "dash":
+        phase = math.sin(progress*math.tau*2.0)*side
+        lift = abs(math.cos(progress*math.tau*2.0))
+        return phase*34, 34, phase*52, 72-lift*24
+    return None
+
+
 def draw_character(draw, x, y, scale, color, accent, action, progress, intensity, expression,
                    hair_style="short", hair_color=(45, 35, 40), pants_color=(45, 55, 85),
-                   outfit_accent=(235, 210, 160)):
+                   outfit_accent=(235, 210, 160), facing=1):
     ox, oy = motion_offset(action, progress, intensity)
     x += int(ox * scale)
     y += int(oy * scale)
@@ -245,15 +275,22 @@ def draw_character(draw, x, y, scale, color, accent, action, progress, intensity
               width=max(1, int(3*scale)))
     draw.rectangle((x-31*scale, y+body, x+31*scale, y+body+95*scale), fill=pants_color)
     cycle = progress * math.tau
-    moving = action in {"walk", "run"}
-    speed = 1.0 if action == "walk" else 1.45
+    moving = action in {"walk", "run", "dash"}
+    speed = 2.0 if action == "dash" else (1.0 if action == "walk" else 1.45)
     stride = math.sin(cycle * speed) if moving else 0
     bend = abs(math.cos(cycle * speed)) if moving else 0
     arm_raise = action in {"gesture", "celebrate"}
     for side in (-1, 1):
         shoulder_x = x + side*35*scale
         shoulder_y = y + 25*scale
-        if moving:
+        special_arm = arm_pose(action, side, facing, progress)
+        if special_arm:
+            elbow_dx, elbow_dy, hand_dx, hand_dy = special_arm
+            elbow_x = shoulder_x + elbow_dx*scale
+            elbow_y = shoulder_y + elbow_dy*scale
+            hand_x = shoulder_x + hand_dx*scale
+            hand_y = shoulder_y + hand_dy*scale
+        elif moving:
             arm_swing = -stride * side * (24 if action == "run" else 16)
             elbow_x = shoulder_x + side*24*scale + arm_swing*scale*.55
             elbow_y = shoulder_y + (22 if action == "run" else 30)*scale
@@ -277,7 +314,14 @@ def draw_character(draw, x, y, scale, color, accent, action, progress, intensity
     for side in (-1, 1):
         hip_x = x + side*18*scale
         hip_y = y + (body+92)*scale
-        if moving:
+        special_leg = leg_pose(action, side, facing, progress)
+        if special_leg:
+            knee_dx, knee_dy, foot_dx, foot_dy = special_leg
+            knee_x = hip_x + knee_dx*scale
+            knee_y = hip_y + knee_dy*scale
+            foot_x = hip_x + foot_dx*scale
+            foot_y = hip_y + foot_dy*scale
+        elif moving:
             leg_phase = stride * side
             knee_x = hip_x + leg_phase*34*scale
             knee_y = hip_y + (35 + bend*8)*scale
@@ -347,6 +391,7 @@ def render(manifest_path, output_path):
                         hair_color=color_value(character.get("hair_color"), (45, 35, 40)),
                         pants_color=color_value(character.get("pants_color"), (45, 55, 85)),
                         outfit_accent=color_value(character.get("outfit_accent"), (235, 210, 160)),
+                        facing=1 if index == 0 else -1,
                     )
                     name = str(character.get("name", f"Character {index+1}"))
                     draw.text((cx-70, int(height*.82)), name[:24], fill=(255,255,255))
