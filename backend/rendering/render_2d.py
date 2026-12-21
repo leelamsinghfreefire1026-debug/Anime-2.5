@@ -485,13 +485,24 @@ def draw_sprite_sheet(frame, manifest_dir, character, center_x, bottom_y, progre
         config = character.get("sprite_sheet")
     if not isinstance(config, dict) or not config.get("path"):
         return False
-    asset_path = (Path(manifest_dir) / str(config["path"])).resolve()
+    manifest_root = Path(manifest_dir).resolve()
+    asset_path = (manifest_root / str(config["path"])).resolve()
+    try:
+        asset_path.relative_to(manifest_root)
+    except ValueError as exc:
+        raise ValueError("Sprite sheet path must stay inside the manifest directory") from exc
     if not asset_path.is_file():
         raise FileNotFoundError(f"Sprite sheet not found: {asset_path}")
     with Image.open(asset_path) as source:
+        if source.mode not in {"RGBA", "LA"} and "transparency" not in source.info:
+            raise ValueError("Sprite sheet must contain transparency")
         sheet = source.convert("RGBA")
-    frame_width = int(config.get("frame_width", sheet.width))
-    frame_height = int(config.get("frame_height", sheet.height))
+    try:
+        frame_width = int(config.get("frame_width", sheet.width))
+        frame_height = int(config.get("frame_height", sheet.height))
+        requested_count = int(config.get("frame_count", 0))
+    except (TypeError, ValueError) as exc:
+        raise ValueError("Sprite frame dimensions and frame_count must be integers") from exc
     if frame_width <= 0 or frame_height <= 0:
         raise ValueError("Sprite frame dimensions must be positive")
     columns = sheet.width // frame_width
@@ -499,7 +510,9 @@ def draw_sprite_sheet(frame, manifest_dir, character, center_x, bottom_y, progre
     if columns < 1 or rows < 1:
         raise ValueError("Sprite frame dimensions exceed the sprite sheet")
     available = columns * rows
-    frame_count = min(available, max(1, int(config.get("frame_count", available))))
+    frame_count = requested_count or available
+    if frame_count < 1 or frame_count > available:
+        raise ValueError(f"Sprite frame_count must be between 1 and {available}")
     frame_index = min(frame_count - 1, int(progress * frame_count))
     left = (frame_index % columns) * frame_width
     top = (frame_index // columns) * frame_height

@@ -214,3 +214,43 @@ def test_sprite_sheet_prefers_action_specific_sheet_and_falls_back(tmp_path):
     frame = Image.new("RGB", (100, 100), (0, 0, 0))
     assert draw_sprite_sheet(frame, tmp_path, character, 50, 80, 0.5, "evade")
     assert frame.getpixel((50, 60)) == (255, 0, 0)
+
+
+def test_sprite_sheet_rejects_paths_outside_manifest_directory(tmp_path):
+    import pytest
+    from PIL import Image
+    from rendering.render_2d import draw_sprite_sheet
+
+    outside = tmp_path.parent / "outside.png"
+    Image.new("RGBA", (10, 10), (255, 0, 0, 255)).save(outside)
+    with pytest.raises(ValueError, match="inside the manifest directory"):
+        draw_sprite_sheet(
+            Image.new("RGB", (100, 100)),
+            tmp_path,
+            {"sprite_sheet": {"path": "../outside.png"}},
+            50, 80, 0.5,
+        )
+
+
+def test_sprite_sheet_rejects_invalid_frame_count(tmp_path):
+    import pytest
+    from PIL import Image
+    from rendering.render_2d import draw_sprite_sheet
+
+    Image.new("RGBA", (20, 10), (255, 0, 0, 255)).save(tmp_path / "sheet.png")
+    character = {"sprite_sheet": {"path": "sheet.png", "frame_width": 10,
+                                  "frame_height": 10, "frame_count": 3}}
+    with pytest.raises(ValueError, match="frame_count"):
+        draw_sprite_sheet(Image.new("RGB", (100, 100)), tmp_path,
+                          character, 50, 80, 0.5)
+
+
+def test_sprite_sheet_requires_transparent_artwork(tmp_path):
+    import pytest
+    from PIL import Image
+    from rendering.render_2d import draw_sprite_sheet
+
+    Image.new("RGB", (10, 10), (255, 0, 0)).save(tmp_path / "opaque.png")
+    with pytest.raises(ValueError, match="transparency"):
+        draw_sprite_sheet(Image.new("RGB", (100, 100)), tmp_path,
+                          {"sprite_sheet": {"path": "opaque.png"}}, 50, 80, 0.5)
