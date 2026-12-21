@@ -345,6 +345,24 @@ def draw_character(draw, x, y, scale, color, accent, action, progress, intensity
                   fill=(30,30,40), width=max(5, int(18*scale)))
 
 
+def character_action(character, shot_action):
+    """Allow each fighter to override the shot's default action."""
+    allowed = {"idle", "walk", "run", "jump", "gesture", "celebrate",
+               "look", "dash", "evade", "strike", "clash"}
+    action = character.get("animation_action", shot_action)
+    return action if action in allowed else shot_action
+
+
+def character_position_x(character, index, count):
+    """Return a normalized horizontal position, with a safe default formation."""
+    default = (index + 1) / (count + 1)
+    try:
+        value = float(character.get("position_x", default))
+    except (TypeError, ValueError):
+        return default
+    return min(0.92, max(0.08, value))
+
+
 def render(manifest_path, output_path):
     manifest = json.loads(Path(manifest_path).read_text(encoding="utf-8"))
     fps = int(manifest.get("fps", 24))
@@ -377,21 +395,22 @@ def render(manifest_path, output_path):
                 count_chars = min(len(characters), 4)
                 spacing = width / (count_chars + 1)
                 for index, character in enumerate(characters[:4]):
-                    cx = int(spacing * (index + 1))
+                    cx = int(width * character_position_x(character, index, count_chars))
                     cy = int(height * .38)
+                    character_motion = character_action(character, action)
                     color = (65 + (index*31)%100, 105 + (index*23)%100, 175)
                     accent = (225, 190, 145)
                     draw_character(
                         draw, cx, cy, min(width/1920, height/1080),
                         color_value(character.get("outfit_color"), color),
-                        accent, action, progress, intensity,
+                        accent, character_motion, progress, intensity,
                         expression_for(action, character.get("expression", shot.get("expression"))),
                         hair_style=character.get("hair_style", "short")
                             if character.get("hair_style") in {"short", "long", "spiky", "ponytail"} else "short",
                         hair_color=color_value(character.get("hair_color"), (45, 35, 40)),
                         pants_color=color_value(character.get("pants_color"), (45, 55, 85)),
                         outfit_accent=color_value(character.get("outfit_accent"), (235, 210, 160)),
-                        facing=1 if index == 0 else -1,
+                        facing=int(character.get("facing", 1 if index == 0 else -1)) if str(character.get("facing", 1 if index == 0 else -1)) in {"-1", "1"} else (1 if index == 0 else -1),
                     )
                     name = str(character.get("name", f"Character {index+1}"))
                     draw.text((cx-70, int(height*.82)), name[:24], fill=(255,255,255))

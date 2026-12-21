@@ -77,3 +77,14 @@ def test_directional_fight_poses_point_toward_opponent():
     assert arm_pose("evade", 1, 1, 0.5)[3] < 0
     assert leg_pose("strike", 1, 1, 0.5)[2] > 0
     assert leg_pose("strike", -1, -1, 0.5)[2] < 0
+
+def test_fighters_can_have_independent_actions_and_positions():
+    from rendering.render_2d import character_action, character_position_x
+
+    shot_action = "clash"
+    assert character_action({"animation_action": "evade"}, shot_action) == "evade"
+    assert character_action({"animation_action": "invalid"}, shot_action) == "clash"
+    assert character_action({}, shot_action) == "clash"
+    assert character_position_x({"position_x": 0.3}, 0, 2) == 0.3
+    assert character_position_x({"position_x": 4}, 0, 2) == 0.92
+    assert character_position_x({"position_x": "bad"}, 0, 2) == 1 / 3
