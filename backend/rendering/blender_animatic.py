@@ -92,17 +92,17 @@ def add_character(name, x, body_mat, accent_mat):
         parent_keep_transform(leg, leg_pivot)
         limbs.append(leg_pivot)
 
-    # Stylized anime-inspired face: sclera, irises, pupils, brows and mouth.
-    # Face details are parented to the head and pushed forward beyond the head surface so they remain visible.
-    eye_white = material(name + " eye whites", (0.96, 0.98, 1.0), roughness=0.28)
-    iris_mat = material(name + " iris", (0.08, 0.42, 0.82), metallic=0.08, roughness=0.28)
-    pupil_mat = material(name + " pupils", (0.012, 0.018, 0.035), roughness=0.22)
-    hair_mat = material(name + " hair", (0.035, 0.055, 0.11), roughness=0.48)
-    brow_mat = material(name + " eyebrows", (0.055, 0.045, 0.06), roughness=0.55)
-    mouth_mat = material(name + " mouth", (0.28, 0.065, 0.08), roughness=0.5)
+    # Stylized anime-inspired face. A dedicated forward-facing face plate
+    # makes the features readable even when the head proxy is viewed at distance.
+    eye_white = material(name + " eye whites", (0.98, 0.99, 1.0), roughness=0.24)
+    iris_mat = material(name + " iris", (0.04, 0.30, 0.82), metallic=0.04, roughness=0.24)
+    pupil_mat = material(name + " pupils", (0.008, 0.012, 0.025), roughness=0.2)
+    hair_mat = material(name + " hair", (0.025, 0.035, 0.075), roughness=0.42)
+    brow_mat = material(name + " eyebrows", (0.035, 0.025, 0.035), roughness=0.45)
+    mouth_mat = material(name + " mouth", (0.32, 0.045, 0.075), roughness=0.4)
 
     def head_detail(label, radius, location, scale, mat):
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=12, radius=radius, location=location)
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=16, radius=radius, location=location)
         detail = bpy.context.object
         detail.name = f"{name}_face_{label}"
         detail.scale = scale
@@ -111,27 +111,28 @@ def add_character(name, x, body_mat, accent_mat):
         parent_keep_transform(detail, head)
         return detail
 
+    # The plate sits just in front of the head's forward (-Y) surface.
+    head_detail("face_plate", 0.25, (x, -0.305, 2.12), (0.96, 0.16, 1.12), accent_mat)
     for side in (-1, 1):
-        head_detail(f"eye_white_{side}", 0.07, (x + side * 0.12, -0.56, 2.16), (1.0, 0.78, 1.0), eye_white)
-        head_detail(f"iris_{side}", 0.045, (x + side * 0.12, -0.625, 2.16), (1.0, 0.72, 1.0), iris_mat)
-        head_detail(f"pupil_{side}", 0.025, (x + side * 0.12, -0.675, 2.16), (1.0, 0.68, 1.0), pupil_mat)
-        bpy.ops.mesh.primitive_cube_add(size=1, location=(x + side * 0.12, -0.59, 2.255))
+        head_detail(f"eye_white_{side}", 0.060, (x + side * 0.105, -0.435, 2.17), (1.0, 0.55, 1.0), eye_white)
+        head_detail(f"iris_{side}", 0.040, (x + side * 0.105, -0.475, 2.17), (1.0, 0.55, 1.0), iris_mat)
+        head_detail(f"pupil_{side}", 0.023, (x + side * 0.105, -0.505, 2.17), (1.0, 0.55, 1.0), pupil_mat)
+        bpy.ops.mesh.primitive_cube_add(size=1, location=(x + side * 0.105, -0.455, 2.255))
         brow = bpy.context.object
         brow.name = f"{name}_face_brow_{side}"
-        brow.dimensions = (0.15, 0.035, 0.028)
-        brow.rotation_euler.y = math.radians(-side * 8)
+        brow.dimensions = (0.14, 0.035, 0.025)
+        brow.rotation_euler.y = math.radians(-side * 7)
         brow.data.materials.append(brow_mat)
         parent_keep_transform(brow, head)
 
-    head_detail("nose", 0.025, (x, -0.59, 2.105), (0.8, 0.7, 1.0), accent_mat)
-    head_detail("mouth", 0.035, (x, -0.58, 2.045), (1.8, 0.35, 0.42), mouth_mat)
+    head_detail("nose", 0.022, (x, -0.455, 2.105), (0.75, 0.55, 1.0), accent_mat)
+    head_detail("mouth", 0.028, (x, -0.452, 2.045), (1.7, 0.35, 0.38), mouth_mat)
 
-    # Hair cap and swept fringe give the proxy a recognizable anime silhouette.
-    # Keep the cap and fringe above/behind the eye line so facial features remain visible.
+    # Hair is kept above the eye line; side locks frame rather than cover the face.
     head_detail("hair_cap", 0.34, (x, 0.015, 2.50), (1.02, 0.98, 0.38), hair_mat)
-    head_detail("hair_fringe", 0.19, (x - 0.045, -0.16, 2.40), (1.45, 0.40, 0.42), hair_mat)
-    head_detail("side_hair_left", 0.15, (x - 0.285, -0.015, 2.13), (0.55, 0.8, 1.25), hair_mat)
-    head_detail("side_hair_right", 0.15, (x + 0.285, -0.015, 2.13), (0.55, 0.8, 1.25), hair_mat)
+    head_detail("hair_fringe", 0.16, (x - 0.035, -0.20, 2.37), (1.35, 0.32, 0.28), hair_mat)
+    head_detail("side_hair_left", 0.13, (x - 0.285, -0.015, 2.13), (0.50, 0.75, 1.15), hair_mat)
+    head_detail("side_hair_right", 0.13, (x + 0.285, -0.015, 2.13), (0.50, 0.75, 1.15), hair_mat)
 
     # Small costume accents add separation between torso, waist and footwear.
     belt_mat = material(name + " costume trim", (0.92, 0.62, 0.18), metallic=0.18, roughness=0.42)
