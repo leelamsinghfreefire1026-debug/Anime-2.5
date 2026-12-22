@@ -22,7 +22,7 @@ Recommended layout, from top row to bottom row:
 4. Hit / recoil loop
 5. Recovery loop
 
-The default grid is 6 columns × 5 rows. Both characters can use different grid dimensions. If your artwork uses a different layout, change the corresponding columns, rows and action-row values in the studio. Row numbers start at 0.
+The current first-character starter sheet is arranged as 4 columns × 5 rows. The studio defaults to 4 columns × 5 rows for both characters; adjust the values if your sheet differs. Both characters can use different grid dimensions. If your artwork uses a different layout, change the corresponding columns, rows and action-row values in the studio. Row numbers start at 0.
 
 ## Animate and export
 
