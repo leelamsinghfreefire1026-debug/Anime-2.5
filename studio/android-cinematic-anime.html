@@ -2,102 +2,118 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Anime 2.5 — Android 2D Studio</title>
+<meta name="theme-color" content="#10131b">
+<title>Anime 2.5 — 2D Anime Animator</title>
 <style>
-:root{color-scheme:dark;--bg:#10131b;--panel:#1a2030;--line:#30394e;--accent:#ff7a32;--muted:#aab4c8}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f7fb;font:14px system-ui, sans-serif}
-header{padding:14px 16px;background:#171d2a;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-h1{font-size:18px;margin:0}small,.muted{color:var(--muted)}main{max-width:1000px;margin:auto;padding:12px;display:grid;gap:12px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
-.stage{width:100%;aspect-ratio:16/9;background:#070910;border-radius:10px;overflow:hidden}
-canvas{width:100%;height:100%;display:block}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-label{display:grid;gap:5px;color:var(--muted);font-size:12px}
-input,select,button{font:inherit;min-width:0;border-radius:9px;border:1px solid var(--line);padding:10px;background:#111725;color:#fff}
+:root{color-scheme:dark;--bg:#0b0e15;--panel:#171d29;--line:#30394b;--accent:#ff8145;--muted:#aab5c8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f7fb;font:14px system-ui,sans-serif}
+header{padding:14px 16px;background:#151b27;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}h1{font-size:18px;margin:0}small,.muted{color:var(--muted)}
+main{max-width:1100px;margin:auto;padding:12px;display:grid;gap:12px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+.stage{width:100%;aspect-ratio:16/9;background:#05070c;border-radius:10px;overflow:hidden}canvas{width:100%;height:100%;display:block}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}label{display:grid;gap:5px;color:var(--muted);font-size:12px}
+input,select,button{font:inherit;min-width:0;border-radius:9px;border:1px solid var(--line);padding:10px;background:#101622;color:#fff}
 input[type=file]{font-size:12px;padding:8px}input[type=range]{padding:0;accent-color:var(--accent)}
-button{background:var(--accent);border:0;font-weight:700;color:#160d08}
-button.secondary{background:#293247;color:#fff;border:1px solid var(--line)}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.actions button{flex:1}
-.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
-@media(min-width:760px){main{grid-template-columns:1.35fr 1fr}.wide{grid-column:1/-1}}
+button{background:var(--accent);border:0;font-weight:700;color:#1a100b}button.secondary{background:#293247;color:#fff;border:1px solid var(--line)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.actions button{flex:1}.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.note{border-left:3px solid var(--accent);padding:8px 10px;background:#202838;border-radius:7px;color:#dce4f2}
+@media(min-width:820px){main{grid-template-columns:1.25fr 1fr}.wide{grid-column:1/-1}}
 </style></head>
 <body>
-<header><h1>ANIME 2.5 · Android 2D Studio</h1><small>Offline-friendly • no AI video credits • visual-only export</small></header>
+<header><h1>ANIME 2.5 · 2D ANIME ANIMATOR</h1><small>Sprite-based animation • Android browser • no paid AI • visual-only</small></header>
 <main>
 <section class="panel">
- <div class="row"><b>Live preview</b><small id="clock">00:00 / 00:10</small></div>
- <div class="stage"><canvas id="view" width="1280" height="720"></canvas></div>
- <div class="actions"><button id="play">▶ Preview</button><button class="secondary" id="reset">Reset</button></div>
- <label style="margin-top:12px">Timeline <input id="scrub" type="range" min="0" max="10" step=".01" value="0"></label>
+ <div class="row"><b>Scene preview</b><small id="clock">00:00.00 / 00:10.00</small></div>
+ <div class="stage"><canvas id="view" width="1920" height="1080"></canvas></div>
+ <div class="actions"><button id="play">▶ Play scene</button><button class="secondary" id="reset">Reset</button></div>
+ <label style="margin-top:12px">Shot timeline <input id="scrub" type="range" min="0" max="10" step=".01" value="0"></label>
+ <div class="note" id="shot">SHOT 01 · Establishing standoff</div>
 </section>
 <section class="panel">
- <b>1 · Import your art</b><p class="muted">Import a background and transparent character sprite sheets. Each sheet should use an equal-sized grid; the selected row is animated left-to-right.</p>
+ <b>1 · Artwork</b>
+ <p class="muted">Use clean transparent PNG sprite sheets. Every cell in a sheet must have the same dimensions. Character sheets can have different grid sizes.</p>
  <div class="grid">
-  <label>Background image<input id="bgFile" type="file" accept="image/*"></label>
-  <label>Character A sprite sheet<input id="aFile" type="file" accept="image/*"></label>
-  <label>Character B sprite sheet<input id="bFile" type="file" accept="image/*"></label>
-  <label>Duration (seconds)<input id="duration" type="number" min="3" max="30" value="10"></label><label>Frames per row<input id="cols" type="number" min="1" max="32" value="6"></label><label>Rows in each sheet<input id="rows" type="number" min="1" max="32" value="4"></label><label>Animation FPS<input id="animFps" type="number" min="1" max="24" value="12"></label><label>Character A action row<input id="rowA" type="number" min="0" max="31" value="0"></label><label>Character B action row<input id="rowB" type="number" min="0" max="31" value="0"></label>
+  <label>Background<input id="bgFile" type="file" accept="image/*"></label>
+  <label>Character A sheet<input id="aFile" type="file" accept="image/*"></label>
+  <label>Character B sheet<input id="bFile" type="file" accept="image/*"></label>
+  <label>Scene length (seconds)<input id="duration" type="number" min="6" max="30" value="10"></label>
  </div>
  <hr style="border-color:var(--line);margin:14px 0">
- <b>2 · Cinematic controls</b>
- <div class="grid" style="margin-top:10px">
-  <label>Action preset<select id="preset"><option value="clash">Energy clash</option><option value="dash">Fast dash</option><option value="standoff">Dramatic standoff</option></select></label>
-  <label>Impact time (seconds)<input id="impact" type="number" min="1" max="29" value="6"></label>
-  <label>Camera zoom <input id="zoom" type="range" min="1" max="1.5" step=".01" value="1.12"></label>
-  <label>Speed lines <input id="lines" type="range" min="0" max="100" value="65"></label>
-  <label>Glow intensity <input id="glow" type="range" min="0" max="100" value="65"></label>
-  <label>Shake intensity <input id="shake" type="range" min="0" max="30" value="12"></label>
+ <b>2 · Character A sheet layout</b>
+ <div class="grid" style="margin-top:9px">
+  <label>Columns<input id="colsA" type="number" min="1" max="32" value="6"></label><label>Rows<input id="rowsA" type="number" min="1" max="32" value="5"></label>
+  <label>Idle row<input id="idleA" type="number" min="0" max="31" value="0"></label><label>Move row<input id="moveA" type="number" min="0" max="31" value="1"></label>
+  <label>Attack row<input id="attackA" type="number" min="0" max="31" value="2"></label><label>Hit/recoil row<input id="hitA" type="number" min="0" max="31" value="3"></label>
  </div>
- <div class="actions"><button id="export">Export video</button><button class="secondary" id="saveFrame">Save frame PNG</button></div>
- <p class="muted" id="status">Tip: export is real-time in your browser. Keep this tab open until it finishes.</p>
+ <hr style="border-color:var(--line);margin:14px 0">
+ <b>3 · Character B sheet layout</b>
+ <div class="grid" style="margin-top:9px">
+  <label>Columns<input id="colsB" type="number" min="1" max="32" value="6"></label><label>Rows<input id="rowsB" type="number" min="1" max="32" value="5"></label>
+  <label>Idle row<input id="idleB" type="number" min="0" max="31" value="0"></label><label>Move row<input id="moveB" type="number" min="0" max="31" value="1"></label>
+  <label>Attack row<input id="attackB" type="number" min="0" max="31" value="2"></label><label>Hit/recoil row<input id="hitB" type="number" min="0" max="31" value="3"></label>
+ </div>
+</section>
+<section class="panel">
+ <b>4 · Anime scene direction</b>
+ <div class="grid" style="margin-top:10px">
+  <label>Action sequence<select id="sequence"><option value="clash">Dash → clash → recoil</option><option value="counter">Attack → counter → impact</option><option value="standoff">Slow cinematic standoff</option></select></label>
+  <label>Animation rate<input id="fps" type="range" min="6" max="24" value="12"></label>
+  <label>Character scale<input id="scale" type="range" min=".55" max="1.25" step=".01" value=".92"></label>
+  <label>Camera push<input id="camera" type="range" min="1" max="1.35" step=".01" value="1.12"></label>
+  <label>Impact strength<input id="impact" type="range" min="0" max="100" value="75"></label>
+  <label>Speed lines<input id="lines" type="range" min="0" max="100" value="55"></label>
+  <label>Glow<input id="glow" type="range" min="0" max="100" value="45"></label>
+  <label>Camera shake<input id="shake" type="range" min="0" max="30" value="12"></label>
+ </div>
+ <div class="actions"><button id="export">Export WebM</button><button class="secondary" id="saveFrame">Save PNG frame</button></div>
+ <p class="muted" id="status">Import your own artwork first. The animator does not generate character drawings.</p>
 </section>
 <section class="panel wide">
- <b>How to use on Android</b>
- <ol class="muted"><li>Open this file in Chrome.</li><li>Import a background and two transparent sprite sheets (equal-sized grid frames).</li><li>Choose an action preset and adjust the effects.</li><li>Preview, then export WebM. If your editor needs MP4, convert/import the WebM in a compatible video editor.</li></ol>
- <small>Sprite sheets animate frame-by-frame on the selected row. Use matching grid dimensions for both characters; each row can represent an action such as idle, run, attack or hit.</small>
+ <b>Animation row convention</b>
+ <p class="muted">Recommended sheet rows, top to bottom: 0 idle, 1 run/dash, 2 attack, 3 hit/recoil, 4 recovery. Use the same pose scale and anchor point in every frame. Set the row numbers above to match your artwork.</p>
+ <p class="note">Honest quality note: this version animates actual imported drawing frames and stages them with timed camera/action choreography. It cannot invent missing drawings. Fluid, high-quality anime motion depends on detailed, consistent sprite-sheet artwork with enough unique poses.</p>
 </section>
 </main>
 <script>
-const c=document.getElementById('view'),x=c.getContext('2d');
-const $=id=>document.getElementById(id);let t=0,playing=false,raf=0,recording=false;
-const imgs={bg:null,a:null,b:null};
-function load(id,key){$(id).onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{imgs[key]=im;draw(t)};im.src=URL.createObjectURL(f)}}
+const c=document.getElementById('view'),x=c.getContext('2d',{alpha:false}),$=id=>document.getElementById(id);
+let t=0,playing=false,raf=0,recording=false,lastTick=0;const imgs={bg:null,a:null,b:null};let urls=[];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,p)=>a+(b-a)*p;
+const smooth=v=>{v=clamp(v,0,1);return v*v*(3-2*v)};
+const fmt=s=>{const m=Math.floor(s/60),sec=s-m*60;return String(m).padStart(2,'0')+':'+sec.toFixed(2).padStart(5,'0')};
+function load(id,key){$(id).addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{if(imgs[key]&&imgs[key]._url)URL.revokeObjectURL(imgs[key]._url);im._url=u;imgs[key]=im;draw(t);$('status').textContent=key==='bg'?'Background loaded.':key.toUpperCase()+' sheet loaded: '+im.width+' × '+im.height+' px.'};im.onerror=()=>{$('status').textContent='Could not read that image. Try a PNG or JPG.';URL.revokeObjectURL(u)};im.src=u})}
 load('bgFile','bg');load('aFile','a');load('bFile','b');
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), ease=v=>{v=clamp(v,0,1);return v*v*(3-2*v)};
-function fit(im,w,h){if(!im)return;const s=Math.min(w/im.width,h/im.height);return [im.width*s,im.height*s]}
-function draw(time){
- const W=c.width,H=c.height,d=Math.max(3,Number($('duration').value)||10),p=clamp(time/d,0,1),hit=Number($('impact').value)||6;
- x.clearRect(0,0,W,H);
- const bg=imgs.bg;if(bg){const s=Math.max(W/bg.width,H/bg.height),bw=bg.width*s,bh=bg.height*s;x.drawImage(bg,(W-bw)/2,(H-bh)/2,bw,bh)}else{const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#101b36');g.addColorStop(.55,'#39243b');g.addColorStop(1,'#090d19');x.fillStyle=g;x.fillRect(0,0,W,H);for(let i=0;i<90;i++){x.fillStyle='rgba(255,255,255,.18)';x.fillRect((i*173)%W,(i*97)%H,2,2)}}
- const preset=$('preset').value,approach=ease(time/(hit*.82)),impact=Math.exp(-Math.pow((time-hit)/.22,2)),zoom=Number($('zoom').value);
- let ax= preset==='standoff'?W*.29:W*(.18+.22*approach),bx=preset==='standoff'?W*.71:W*(.82-.22*approach);
- if(preset==='dash'){ax=W*(.12+.34*ease(time/(hit*.9)));bx=W*(.88-.34*ease(time/(hit*.9)))}
- const shake=Number($('shake').value)*impact,dx=(Math.random()-.5)*shake,dy=(Math.random()-.5)*shake;
- x.save();x.translate(W/2+dx,H/2+dy);x.scale(1+(zoom-1)*ease(time/d),1+(zoom-1)*ease(time/d));x.translate(-W/2,-H/2);
- function character(im,cx,flip,tint,row){
-  if(im){const cols=clamp(Number($('cols').value)||1,1,32),rows=clamp(Number($('rows').value)||1,1,32),fw=im.width/cols,fh=im.height/rows,rr=clamp(row,0,rows-1),frame=Math.floor(time*(Number($('animFps').value)||12))%cols,bob=Math.sin(time*7+(flip?1:0))*5,lean=Math.sin(time*4+(flip?0:1))*.035,drawH=H*.78,drawW=Math.min(drawH*(fw/fh),W*.43);x.save();x.translate(cx,H*.91+bob);x.rotate(lean+(flip?-.025:.025)*approach);if(flip)x.scale(-1,1);x.shadowColor=tint;x.shadowBlur=Number($('glow').value)*.35+impact*35;x.drawImage(im,frame*fw,rr*fh,fw,fh,-drawW/2,-drawH,drawW,drawH);x.restore()}
-  else{x.save();x.translate(cx,H*.55);x.fillStyle=tint;x.shadowColor=tint;x.shadowBlur=25;x.beginPath();x.ellipse(0,0,70,150,0,0,Math.PI*2);x.fill();x.fillStyle='#101522';x.beginPath();x.arc(0,-105,48,0,Math.PI*2);x.fill();x.restore()}
- }
- character(imgs.a,ax,false,'#48a9ff',Number($('rowA').value)||0);character(imgs.b,bx,true,'#ff493f',Number($('rowB').value)||0);
- const lineAmt=Number($('lines').value)/100;
- if(lineAmt){x.strokeStyle='rgba(225,239,255,'+(.08+lineAmt*.22)+')';x.lineWidth=2;for(let i=0;i<34;i++){let y=(i*43+time*480)%H;x.beginPath();x.moveTo((i*71)%W,y);x.lineTo((i*71)%W-90-lineAmt*180,y-24);x.stroke()}}
- if(impact>.03){const r=80+impact*360;x.strokeStyle='rgba(255,235,190,'+impact*.9+')';x.lineWidth=10*impact;x.beginPath();x.arc(W/2,H*.55,r,0,Math.PI*2);x.stroke();x.fillStyle='rgba(255,245,220,'+impact*.45+')';x.fillRect(0,0,W,H)}
+function phase(time,d,kind){if(kind==='standoff')return {name:'Cinematic standoff',p:time/d,a:'idle',b:'idle',ax:.28,bx:.72};
+ if(kind==='counter'){if(time<d*.32)return{name:'Attack wind-up',p:time/(d*.32),a:'attack',b:'idle',ax:.27,bx:.73};if(time<d*.57)return{name:'Counter movement',p:(time-d*.32)/(d*.25),a:'hit',b:'attack',ax:.38,bx:.62};if(time<d*.72)return{name:'Impact frame',p:(time-d*.57)/(d*.15),a:'hit',b:'attack',ax:.43,bx:.57};return{name:'Recovery beat',p:(time-d*.72)/(d*.28),a:'hit',b:'hit',ax:.35,bx:.65}}
+ if(time<d*.22)return{name:'Establishing standoff',p:time/(d*.22),a:'idle',b:'idle',ax:.27,bx:.73};
+ if(time<d*.48)return{name:'High-speed dash',p:(time-d*.22)/(d*.26),a:'move',b:'move',ax:mix(.27,.44,smooth((time-d*.22)/(d*.26))),bx:mix(.73,.56,smooth((time-d*.22)/(d*.26)))};
+ if(time<d*.60)return{name:'Clash / impact',p:(time-d*.48)/(d*.12),a:'attack',b:'attack',ax:.45,bx:.55};
+ if(time<d*.82)return{name:'Recoil and recovery',p:(time-d*.60)/(d*.22),a:'hit',b:'hit',ax:mix(.45,.34,smooth((time-d*.60)/(d*.22))),bx:mix(.55,.66,smooth((time-d*.60)/(d*.22)))};
+ return{name:'Final dramatic hold',p:(time-d*.82)/(d*.18),a:'idle',b:'idle',ax:.34,bx:.66}}
+function rowFor(which,action){const suffix=which==='a'?'A':'B',map={idle:'idle',move:'move',attack:'attack',hit:'hit'};return clamp(Number($(map[action]+suffix).value)||0,0,31)}
+function drawBackground(W,H,time){const im=imgs.bg;if(im){const s=Math.max(W/im.width,H/im.height),bw=im.width*s,bh=im.height*s,drift=Math.sin(time*.18)*14;x.drawImage(im,(W-bw)/2+drift,(H-bh)/2,bw,bh)}else{const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#0d1a35');g.addColorStop(.52,'#332239');g.addColorStop(1,'#080b14');x.fillStyle=g;x.fillRect(0,0,W,H);for(let i=0;i<70;i++){x.fillStyle='rgba(190,215,255,.18)';x.fillRect((i*197)%W,(i*113)%H,2,2)}}}
+function drawCharacter(key,cx,action,time,flip,moveProgress){const im=imgs[key];if(!im)return;const suffix=key.toUpperCase(),cols=clamp(Number($('cols'+suffix).value)||1,1,32),rows=clamp(Number($('rows'+suffix).value)||1,1,32),fw=im.width/cols,fh=im.height/rows;if(Math.abs(fw-Math.round(fw))>.001||Math.abs(fh-Math.round(fh))>.001){$('status').textContent='Warning: '+key.toUpperCase()+' image dimensions must divide evenly by its grid.';return}
+ const row=rowFor(key,action),safeRow=clamp(row,0,rows-1),fps=Number($('fps').value)||12,frame=Math.floor(time*fps)%cols,scale=Number($('scale').value),height=H*.76*scale,width=height*fw/fh,bob=action==='idle'?Math.sin(time*3.4+(flip?1:0))*5:Math.sin(time*17)*3,lean=action==='move'?.12:action==='attack'?.09:action==='hit'?.-0.08:0,stretch=action==='move'?1.04:1;
+ x.save();x.translate(cx,H*.88+bob);x.rotate((flip?-lean:lean)+(moveProgress-.5)*.035);if(flip)x.scale(-1,1);x.shadowColor=key==='a'?'#5abaff':'#ff665c';x.shadowBlur=Number($('glow').value)*.28;x.drawImage(im,frame*fw,safeRow*fh,fw,fh,-width/2,-height,width*stretch,height);x.restore()}
+function draw(time){const W=c.width,H=c.height,d=clamp(Number($('duration').value)||10,6,30),kind=$('sequence').value,sc=phase(time,d,kind),push=smooth(time/d),hitTime=d*(kind==='counter'?.64:.54),impact=Math.exp(-Math.pow((time-hitTime)/.16,2)),strength=Number($('impact').value)/100,shake=Number($('shake').value)*impact*strength,zoom=1+(Number($('camera').value)-1)*push;
+ x.clearRect(0,0,W,H);drawBackground(W,H,time);
+ const dx=(Math.sin(time*87)+Math.cos(time*113))*.5*shake,dy=(Math.cos(time*91))*.5*shake;
+ x.save();x.translate(W/2+dx,H/2+dy);x.scale(zoom,zoom);x.translate(-W/2,-H/2);
+ const ax=W*sc.ax,bx=W*sc.bx;drawCharacter('a',ax,sc.a,time,false,sc.p);drawCharacter('b',bx,sc.b,time,true,sc.p);
+ const lines=Number($('lines').value)/100;if(lines>.01&&(sc.a==='move'||sc.b==='move'||impact>.08)){x.save();x.globalAlpha=lines*(.2+impact*.45);x.strokeStyle='#d9eaff';x.lineWidth=3;for(let i=0;i<54;i++){const y=(i*29+time*1100)%(H+120)-60,xx=(i*83)%W;x.beginPath();x.moveTo(xx,y);x.lineTo(xx-110-lines*260,y-25);x.stroke()}x.restore()}
+ if(impact>.015){const radius=55+impact*430*strength;x.save();x.globalAlpha=impact*strength;x.strokeStyle='#fff2cf';x.lineWidth=8+impact*25;x.beginPath();x.arc(W*.5,H*.55,radius,0,Math.PI*2);x.stroke();x.strokeStyle='#ff9b54';x.lineWidth=4;x.beginPath();x.arc(W*.5,H*.55,radius*.72,0,Math.PI*2);x.stroke();x.restore()}
  x.restore();
- // cinematic letterbox and vignette
- x.fillStyle='#05060a';x.fillRect(0,0,W,35);x.fillRect(0,H-35,W,35);
- const vg=x.createRadialGradient(W/2,H/2,150,W/2,H/2,760);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.48)');x.fillStyle=vg;x.fillRect(0,0,W,H);
- $('clock').textContent=fmt(time)+' / '+fmt(d);$('scrub').value=time;
+ if(impact>.12){x.fillStyle='rgba(255,244,220,'+(impact*strength*.55)+')';x.fillRect(0,0,W,H)}
+ // letterbox and restrained vignette
+ x.fillStyle='#03050a';x.fillRect(0,0,W,48);x.fillRect(0,H-48,W,48);const vg=x.createRadialGradient(W/2,H/2,180,W/2,H/2,1000);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.52)');x.fillStyle=vg;x.fillRect(0,0,W,H);
+ $('clock').textContent=fmt(time)+' / '+fmt(d);$('scrub').value=time;$('shot').textContent='SHOT · '+sc.name.toUpperCase();
 }
-function fmt(s){return '00:'+String(Math.floor(s)).padStart(2,'0')}
-function tick(now){if(!playing)return;t=Math.min(t+(1/30),Number($('duration').value)||10);draw(t);if(t>=Number($('duration').value)){playing=false;$('play').textContent='▶ Preview';return}raf=requestAnimationFrame(tick)}
-$('play').onclick=()=>{if(playing){playing=false;cancelAnimationFrame(raf);$('play').textContent='▶ Preview'}else{if(t>=Number($('duration').value))t=0;playing=true;$('play').textContent='Ⅱ Pause';raf=requestAnimationFrame(tick)}};
-$('reset').onclick=()=>{playing=false;cancelAnimationFrame(raf);t=0;draw(t);$('play').textContent='▶ Preview'};
-$('scrub').oninput=e=>{playing=false;cancelAnimationFrame(raf);t=Number(e.target.value);draw(t);$('play').textContent='▶ Preview'};
-['duration','impact','preset','zoom','lines','glow','shake','cols','rows','animFps','rowA','rowB'].forEach(id=>$(id).addEventListener('input',()=>draw(t)));
-$('saveFrame').onclick=()=>{const a=document.createElement('a');a.download='anime-frame.png';a.href=c.toDataURL('image/png');a.click()};
-$('export').onclick=async()=>{if(recording)return;recording=true;const d=clamp(Number($('duration').value)||10,3,30);const stream=c.captureStream(30);let mime='video/webm;codecs=vp9';if(!MediaRecorder.isTypeSupported(mime))mime='video/webm';if(!MediaRecorder.isTypeSupported(mime)){ $('status').textContent='This browser does not support WebM recording.';recording=false;return}
- const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:8000000}),chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onstop=()=>{const blob=new Blob(chunks,{type:mime}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='anime25-cinematic.webm';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);$('status').textContent='Export complete. Video saved as anime25-cinematic.webm';recording=false};
- t=0;draw(t);rec.start();$('status').textContent='Rendering… keep this tab open.';const start=performance.now();function frame(now){t=Math.min((now-start)/1000,d);draw(t);if(t<d)requestAnimationFrame(frame);else{rec.stop();stream.getTracks().forEach(z=>z.stop())}}requestAnimationFrame(frame);
-};
-draw(0);
+function stop(){playing=false;cancelAnimationFrame(raf);$('play').textContent='▶ Play scene'}
+function tick(now){if(!playing)return;if(!lastTick)lastTick=now;const dt=Math.min(.05,(now-lastTick)/1000);lastTick=now;t=Math.min(t+dt,Number($('duration').value)||10);draw(t);if(t>=Number($('duration').value)){stop();lastTick=0;return}raf=requestAnimationFrame(tick)}
+$('play').onclick=()=>{if(playing){stop();lastTick=0}else{if(t>=Number($('duration').value))t=0;playing=true;lastTick=0;$('play').textContent='Ⅱ Pause';raf=requestAnimationFrame(tick)}};
+$('reset').onclick=()=>{stop();t=0;draw(t)};$('scrub').oninput=e=>{stop();t=Number(e.target.value);draw(t)};
+['duration','sequence','fps','scale','camera','impact','lines','glow','shake','colsA','rowsA','idleA','moveA','attackA','hitA','colsB','rowsB','idleB','moveB','attackB','hitB'].forEach(id=>$(id).addEventListener('input',()=>{const d=clamp(Number($('duration').value)||10,6,30);$('scrub').max=d;t=clamp(t,0,d);draw(t)}));
+$('saveFrame').onclick=()=>{const a=document.createElement('a');a.download='anime25-frame.png';a.href=c.toDataURL('image/png');a.click()};
+$('export').onclick=()=>{if(recording)return;if(!c.captureStream||!window.MediaRecorder){$('status').textContent='WebM recording is not supported in this browser. Try current Chrome.';return}recording=true;stop();const d=clamp(Number($('duration').value)||10,6,30),stream=c.captureStream(30),mime=MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':'video/webm';if(!MediaRecorder.isTypeSupported(mime)){$('status').textContent='This browser cannot export WebM.';recording=false;stream.getTracks().forEach(z=>z.stop());return}
+ const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:12000000}),chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onerror=()=>{$('status').textContent='Export failed. Keep the tab open and try a shorter scene.';recording=false};rec.onstop=()=>{const blob=new Blob(chunks,{type:mime}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='anime25-scene.webm';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);stream.getTracks().forEach(z=>z.stop());$('status').textContent='Export finished: anime25-scene.webm';recording=false};
+ t=0;draw(t);rec.start(250);$('status').textContent='Recording scene in real time. Keep Chrome open until download begins.';const start=performance.now();function render(now){t=Math.min((now-start)/1000,d);draw(t);if(t<d)requestAnimationFrame(render);else rec.stop()}requestAnimationFrame(render)};
+$('scrub').max=Number($('duration').value);draw(0);
 </script></body></html>
