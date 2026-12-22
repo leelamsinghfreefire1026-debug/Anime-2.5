@@ -31,12 +31,12 @@ button.secondary{background:#293247;color:#fff;border:1px solid var(--line)}
  <label style="margin-top:12px">Timeline <input id="scrub" type="range" min="0" max="10" step=".01" value="0"></label>
 </section>
 <section class="panel">
- <b>1 · Import your art</b><p class="muted">Use transparent PNG character cutouts and a background image. This starter animates your artwork; it does not generate character drawings.</p>
+ <b>1 · Import your art</b><p class="muted">Import a background and transparent character sprite sheets. Each sheet should use an equal-sized grid; the selected row is animated left-to-right.</p>
  <div class="grid">
   <label>Background image<input id="bgFile" type="file" accept="image/*"></label>
-  <label>Character A PNG<input id="aFile" type="file" accept="image/*"></label>
-  <label>Character B PNG<input id="bFile" type="file" accept="image/*"></label>
-  <label>Duration (seconds)<input id="duration" type="number" min="3" max="30" value="10"></label>
+  <label>Character A sprite sheet<input id="aFile" type="file" accept="image/*"></label>
+  <label>Character B sprite sheet<input id="bFile" type="file" accept="image/*"></label>
+  <label>Duration (seconds)<input id="duration" type="number" min="3" max="30" value="10"></label><label>Frames per row<input id="cols" type="number" min="1" max="32" value="6"></label><label>Rows in each sheet<input id="rows" type="number" min="1" max="32" value="4"></label><label>Animation FPS<input id="animFps" type="number" min="1" max="24" value="12"></label><label>Character A action row<input id="rowA" type="number" min="0" max="31" value="0"></label><label>Character B action row<input id="rowB" type="number" min="0" max="31" value="0"></label>
  </div>
  <hr style="border-color:var(--line);margin:14px 0">
  <b>2 · Cinematic controls</b>
@@ -53,8 +53,8 @@ button.secondary{background:#293247;color:#fff;border:1px solid var(--line)}
 </section>
 <section class="panel wide">
  <b>How to use on Android</b>
- <ol class="muted"><li>Open this file in Chrome.</li><li>Import a background and two transparent character PNGs.</li><li>Choose an action preset and adjust the effects.</li><li>Preview, then export WebM. If your editor needs MP4, convert/import the WebM in a compatible video editor.</li></ol>
- <small>First milestone: animate imported art smoothly. Detailed character drawing, mouth/limb animation and hand-authored key poses are separate asset work.</small>
+ <ol class="muted"><li>Open this file in Chrome.</li><li>Import a background and two transparent sprite sheets (equal-sized grid frames).</li><li>Choose an action preset and adjust the effects.</li><li>Preview, then export WebM. If your editor needs MP4, convert/import the WebM in a compatible video editor.</li></ol>
+ <small>Sprite sheets animate frame-by-frame on the selected row. Use matching grid dimensions for both characters; each row can represent an action such as idle, run, attack or hit.</small>
 </section>
 </main>
 <script>
@@ -74,11 +74,11 @@ function draw(time){
  if(preset==='dash'){ax=W*(.12+.34*ease(time/(hit*.9)));bx=W*(.88-.34*ease(time/(hit*.9)))}
  const shake=Number($('shake').value)*impact,dx=(Math.random()-.5)*shake,dy=(Math.random()-.5)*shake;
  x.save();x.translate(W/2+dx,H/2+dy);x.scale(1+(zoom-1)*ease(time/d),1+(zoom-1)*ease(time/d));x.translate(-W/2,-H/2);
- function character(im,cx,flip,tint){
-  if(im){const size=fit(im,W*.40,H*.82);x.save();x.translate(cx,H*.91);if(flip)x.scale(-1,1);x.shadowColor=tint;x.shadowBlur=Number($('glow').value)*.35+impact*35;x.drawImage(im,-size[0]/2,-size[1],size[0],size[1]);x.restore()}
-  else{ x.save();x.translate(cx,H*.55);x.fillStyle=tint;x.shadowColor=tint;x.shadowBlur=25;x.beginPath();x.ellipse(0,0,70,150,0,0,Math.PI*2);x.fill();x.fillStyle='#101522';x.beginPath();x.arc(0,-105,48,0,Math.PI*2);x.fill();x.restore()}
+ function character(im,cx,flip,tint,row){
+  if(im){const cols=clamp(Number($('cols').value)||1,1,32),rows=clamp(Number($('rows').value)||1,1,32),fw=im.width/cols,fh=im.height/rows,rr=clamp(row,0,rows-1),frame=Math.floor(time*(Number($('animFps').value)||12))%cols,bob=Math.sin(time*7+(flip?1:0))*5,lean=Math.sin(time*4+(flip?0:1))*.035,drawH=H*.78,drawW=Math.min(drawH*(fw/fh),W*.43);x.save();x.translate(cx,H*.91+bob);x.rotate(lean+(flip?-.025:.025)*approach);if(flip)x.scale(-1,1);x.shadowColor=tint;x.shadowBlur=Number($('glow').value)*.35+impact*35;x.drawImage(im,frame*fw,rr*fh,fw,fh,-drawW/2,-drawH,drawW,drawH);x.restore()}
+  else{x.save();x.translate(cx,H*.55);x.fillStyle=tint;x.shadowColor=tint;x.shadowBlur=25;x.beginPath();x.ellipse(0,0,70,150,0,0,Math.PI*2);x.fill();x.fillStyle='#101522';x.beginPath();x.arc(0,-105,48,0,Math.PI*2);x.fill();x.restore()}
  }
- character(imgs.a,ax,false,'#48a9ff');character(imgs.b,bx,true,'#ff493f');
+ character(imgs.a,ax,false,'#48a9ff',Number($('rowA').value)||0);character(imgs.b,bx,true,'#ff493f',Number($('rowB').value)||0);
  const lineAmt=Number($('lines').value)/100;
  if(lineAmt){x.strokeStyle='rgba(225,239,255,'+(.08+lineAmt*.22)+')';x.lineWidth=2;for(let i=0;i<34;i++){let y=(i*43+time*480)%H;x.beginPath();x.moveTo((i*71)%W,y);x.lineTo((i*71)%W-90-lineAmt*180,y-24);x.stroke()}}
  if(impact>.03){const r=80+impact*360;x.strokeStyle='rgba(255,235,190,'+impact*.9+')';x.lineWidth=10*impact;x.beginPath();x.arc(W/2,H*.55,r,0,Math.PI*2);x.stroke();x.fillStyle='rgba(255,245,220,'+impact*.45+')';x.fillRect(0,0,W,H)}
@@ -93,7 +93,7 @@ function tick(now){if(!playing)return;t=Math.min(t+(1/30),Number($('duration').v
 $('play').onclick=()=>{if(playing){playing=false;cancelAnimationFrame(raf);$('play').textContent='▶ Preview'}else{if(t>=Number($('duration').value))t=0;playing=true;$('play').textContent='Ⅱ Pause';raf=requestAnimationFrame(tick)}};
 $('reset').onclick=()=>{playing=false;cancelAnimationFrame(raf);t=0;draw(t);$('play').textContent='▶ Preview'};
 $('scrub').oninput=e=>{playing=false;cancelAnimationFrame(raf);t=Number(e.target.value);draw(t);$('play').textContent='▶ Preview'};
-['duration','impact','preset','zoom','lines','glow','shake'].forEach(id=>$(id).addEventListener('input',()=>draw(t)));
+['duration','impact','preset','zoom','lines','glow','shake','cols','rows','animFps','rowA','rowB'].forEach(id=>$(id).addEventListener('input',()=>draw(t)));
 $('saveFrame').onclick=()=>{const a=document.createElement('a');a.download='anime-frame.png';a.href=c.toDataURL('image/png');a.click()};
 $('export').onclick=async()=>{if(recording)return;recording=true;const d=clamp(Number($('duration').value)||10,3,30);const stream=c.captureStream(30);let mime='video/webm;codecs=vp9';if(!MediaRecorder.isTypeSupported(mime))mime='video/webm';if(!MediaRecorder.isTypeSupported(mime)){ $('status').textContent='This browser does not support WebM recording.';recording=false;return}
  const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:8000000}),chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onstop=()=>{const blob=new Blob(chunks,{type:mime}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='anime25-cinematic.webm';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);$('status').textContent='Export complete. Video saved as anime25-cinematic.webm';recording=false};
