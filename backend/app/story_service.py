@@ -15,14 +15,20 @@ class StoryProviderError(Exception):
 
 
 async def generate_story(request: StoryRequest) -> StoryResponse:
-    api_key = os.getenv("OPENAI_API_KEY", "").strip()
+    # Story generation can use a separate OpenAI-compatible provider (for example,
+    # Qwen through OpenRouter) without changing the image-generation provider.
+    # The legacy OPENAI_* variables remain supported for existing deployments.
+    api_key = os.getenv("STORY_API_KEY", os.getenv("OPENAI_API_KEY", "")).strip()
     if not api_key:
         raise StoryProviderNotConfigured(
-            "AI story generation is not configured. Add OPENAI_API_KEY to the backend environment."
+            "AI story generation is not configured. Add STORY_API_KEY to the backend environment."
         )
 
-    base_url = os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
-    model = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+    base_url = os.getenv(
+        "STORY_BASE_URL",
+        os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1"),
+    ).rstrip("/")
+    model = os.getenv("STORY_MODEL", os.getenv("OPENAI_MODEL", "gpt-4o-mini"))
     system_prompt = (
         "You are the story development engine for Anime AI. Create an original, "
         "age-appropriate animated story. Keep action cinematic and non-graphic. "
